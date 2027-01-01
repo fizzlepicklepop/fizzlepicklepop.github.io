@@ -30,7 +30,7 @@ html,body{inset:auto;top:0;left:0;width:100%;height:100dvh}
  #pad.play{grid-template-rows:48px minmax(80px,20vh)}
  #pad .t{grid-column:span 3;padding:0}#pad .dir{grid-column:span 4}#pad .flip{grid-column:span 6;height:100%}
  .fill #app{padding-top:0}
- .fill #screen{flex:none;height:min(151.05vw,calc(100% - 190px))}
+ .fill #screen{flex:none;height:min(164.77vw,calc(100% - 190px))}
  .fill #pad{flex:1;min-height:0;grid-template-rows:40px 44px minmax(0,1fr)}
  .fill #pad.play{grid-template-rows:48px minmax(0,1fr)}
  .fill #open{top:var(--st)}
@@ -63,7 +63,7 @@ const sram=()=>mem(x.sram(),x.sram_size()).slice();
 const say=t=>$('msg').textContent=t;
 
 async function boot(bytes,resume){
-  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)()}
+  if(!ac){ac=newAudio()}rate=ac.sampleRate;
   ready=false;
   if(x.init(copyIn(bytes),bytes.length,ac.sampleRate)){
     let p=x.error(),s='';const h=mem(p,256);for(let i=0;h[i];i++)s+=String.fromCharCode(h[i]);throw Error(s)}
@@ -80,10 +80,14 @@ async function persist(){if(!ready)return;try{await saveSram();await put('resume
 
 function play(){if(!ready)return;$('menu').hidden=true;running=true;last=0;unlock()}
 function pause(){running=false;held=keys=0;touches.clear();paint();$('menu').hidden=false;persist().then(backupStatus)}
-function unlock(){if(!ac)return;if(navigator.audioSession)navigator.audioSession.type='playback';if(ac.state!=='running')ac.resume()}
+let stale=false,rate=0;
+const newAudio=()=>new (window.AudioContext||window.webkitAudioContext)();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stale=true});
+function unlock(){if(!ac)return;if(navigator.audioSession)navigator.audioSession.type='playback';
+  if(stale){stale=false;ac.close().catch(()=>{});ac=newAudio();nextT=0}if(ac.state!=='running')ac.resume()}
 function audio(){
   const n=x.audio();if(!n||!sound||ac.state!=='running')return;
-  const d=new Int16Array(x.memory.buffer,x.audio_ptr(),n*2),b=ac.createBuffer(2,n,ac.sampleRate);
+  const d=new Int16Array(x.memory.buffer,x.audio_ptr(),n*2),b=ac.createBuffer(2,n,rate);
   for(let c=0;c<2;c++){const o=b.getChannelData(c);for(let i=0;i<n;i++)o[i]=d[i*2+c]/32768}
   const now=ac.currentTime;if(nextT<now||nextT>now+.2)nextT=now+.05;
   const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(nextT);nextT+=b.duration;
@@ -105,7 +109,7 @@ function loop(t){
     if(x.run(held|keys)===2){saveSram().then(()=>boot(rom)).then(play);running=false;return}
     x.frame();audio();if(++tick%120===0)saveSram()}
   if(!ran)return;
-  const p=x.frame(),w=x.width(),h=x.height(),c=$('c');if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const p=x.frame(),w=x.width(),h=x.height(),c=$('c');const cw=w===192?176:w;if(c.width!==cw||c.height!==h){c.width=cw;c.height=h}
   ctx2d.putImageData(new ImageData(new Uint8ClampedArray(x.memory.buffer,p,w*h*4),w,h),0,0);
   setMode(!!x.playing());
 }
@@ -149,7 +153,7 @@ async function backupStatus(){if(!ready)return;const done=await get('backed:'+ke
   $('bk').textContent=!done?'Save not backed up yet.':done.data===sram().join()?'Backed up '+done.date+'.':'Save changed since your last backup ('+done.date+').'}
 const backed=async s=>{await put('backed:'+key,{data:s.join(),date:new Date().toLocaleDateString()});await backupStatus()};
 act('ex',async()=>{
-  const s=sram(),file=new File([s],'pinball-'+new Date().toISOString().slice(0,10)+'.sav',{type:'application/octet-stream'});
+  const s=sram(),file=new File([s],(key.startsWith('9407074c')?'Pokemon Pinball Generations':'Pokemon Pinball')+'.sav',{type:'application/octet-stream'});
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});await backed(s)}catch(e){if(e.name!=='AbortError')throw e}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);await backed(s)});
 act('qs',async()=>{await put('quick:'+key,snapshot());say('Quick save stored.')});
