@@ -17,17 +17,35 @@ button{font:inherit;color:#fff;background:#3b2a5c;border:0;border-radius:12px;mi
 #side1,#side2{display:contents}#side1>*,#side2>*{order:1}#pad .dir{order:0}#pad .flip{order:2}@media (orientation:portrait){#pad #start{order:3;grid-column:1/-1}}
 #menu{position:absolute;inset:0;background:#1c1030f5;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));overflow:auto;z-index:2}
 #menu[hidden],[hidden]{display:none!important}#msg{text-align:center;line-height:1.4;font-weight:500}#open{position:absolute;top:6px;right:8px;min-height:36px;padding:0 12px}
+
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+/* Home Screen apps on iOS: 100% stops short of the screen bottom, 100vh does not */
+html,body{inset:auto;top:0;left:0;width:100%;height:100dvh}
+@media (display-mode:standalone){html,body{height:100vh}}
+#app{padding-top:var(--st);padding-bottom:var(--sb)}
+#open{top:4px;right:4px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;opacity:.7;box-shadow:none;font-size:16px}
+@media (orientation:portrait){
+ #app{padding-bottom:max(8px,calc(var(--sb) - 10px))}
+ #pad{grid-template-columns:repeat(12,1fr);grid-template-rows:44px 48px minmax(80px,20vh);padding:6px 8px 0}
+ #pad.play{grid-template-rows:48px minmax(80px,20vh)}
+ #pad .t{grid-column:span 3;padding:0}#pad .dir{grid-column:span 4}#pad .flip{grid-column:span 6;height:100%}
+ .fill #app{padding-top:0}
+ .fill #screen{flex:none;height:min(151.05vw,calc(100% - 190px))}
+ .fill #pad{flex:1;min-height:0;grid-template-rows:40px 44px minmax(0,1fr)}
+ .fill #pad.play{grid-template-rows:48px minmax(0,1fr)}
+ .fill #open{top:var(--st)}
+}
 </style></head><body>
-<div id="app"><div id="screen"><canvas id="c" width="192" height="290"></canvas><button id="open">Menu</button></div>
+<div id="app"><div id="screen"><canvas id="c" width="192" height="290"></canvas><button id="open" aria-label="Menu">☰</button></div>
 <div id="pad">
 <div id="side1"><button class="t" data-b="128">Tilt left</button><button class="dir t" data-b="64">Up</button><button class="dir t" data-b="128">Down</button><button class="dir t" data-b="2">Back (B)</button><button class="flip" data-b="32">Left</button></div>
-<div id="side2"><button class="t" data-b="4">Tilt up</button><button class="t" data-b="2">Tilt right</button><button class="t" id="start" data-b="8">Start</button><button class="flip" data-b="1">Right / A</button></div>
+<div id="side2"><button class="t" data-b="4">Tilt up</button><button class="t" data-b="8">Start</button><button class="t" data-b="2">Tilt right</button><button class="flip" data-b="1">Right / A</button></div>
 </div></div>
-<div id="menu"><p id="msg">Loading…</p>
+<div id="menu"><p id="msg">Loading…</p><p id="bk" hidden></p>
 <button id="resume" hidden>Resume</button><button id="pick">Choose ROM file</button>
 <button class="g" id="qs" hidden>Quick save</button><button class="g" id="ql" hidden>Quick load</button>
-<button class="g" id="ex" hidden>Export save (.sav)</button><button class="g" id="im" hidden>Import save (.sav)</button>
-<button class="g" id="snd" hidden></button><button class="g" id="rs" hidden>Restart game</button>
+<button class="g" id="ex" hidden>Back up save to Files</button><button class="g" id="im" hidden>Import save (.sav)</button>
+<button id="fill"></button><button class="g" id="snd" hidden></button><button class="g" id="rs" hidden>Restart game</button>
 <input type="file" id="rf" hidden><input type="file" id="sf" hidden></div>
 <script>
 'use strict';
@@ -61,7 +79,7 @@ const snapshot=()=>mem(x.state_save(),x.state_size()).slice();
 async function persist(){if(!ready)return;try{await saveSram();await put('resume:'+key,snapshot())}catch(e){say('Could not save: '+e)}}
 
 function play(){if(!ready)return;$('menu').hidden=true;running=true;last=0;unlock()}
-function pause(){running=false;held=keys=0;touches.clear();paint();$('menu').hidden=false;persist()}
+function pause(){running=false;held=keys=0;touches.clear();paint();$('menu').hidden=false;persist().then(backupStatus)}
 function unlock(){if(!ac)return;if(navigator.audioSession)navigator.audioSession.type='playback';if(ac.state!=='running')ac.resume()}
 function audio(){
   const n=x.audio();if(!n||!sound||ac.state!=='running')return;
@@ -114,10 +132,16 @@ $('sf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
   if(b.length<x.sram_size()||b.length>x.sram_size()+64)return say('That file is not a Pinball save (expected '+x.sram_size()+' bytes).');
   if(!confirm('Replace the current save with '+f.name+'?'))return;
   await put('sav:'+key,b.slice(0,x.sram_size()));await del('resume:'+key);await boot(rom);say('Save imported. Tap Resume.')};
+let fill=true;try{fill=localStorage.getItem('fill')!=='0'}catch{}
+const showFill=()=>{document.documentElement.classList.toggle('fill',fill);$('fill').textContent='Fill screen: '+(fill?'on':'off')};
+act('fill',()=>{fill=!fill;try{localStorage.setItem('fill',fill?'1':'0')}catch{}showFill()});showFill();
+async function backupStatus(){if(!ready)return;const done=await get('backed:'+key);$('bk').hidden=false;
+  $('bk').textContent=!done?'Save not backed up yet.':done.data===sram().join()?'Backed up '+done.date+'.':'Save changed since your last backup ('+done.date+').'}
+const backed=async s=>{await put('backed:'+key,{data:s.join(),date:new Date().toLocaleDateString()});await backupStatus()};
 act('ex',async()=>{
-  const file=new File([sram()],'pinball-ns.sav',{type:'application/octet-stream'});
-  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')throw e}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+  const s=sram(),file=new File([s],'pinball-'+new Date().toISOString().slice(0,10)+'.sav',{type:'application/octet-stream'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});await backed(s)}catch(e){if(e.name!=='AbortError')throw e}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);await backed(s)});
 act('qs',async()=>{await put('quick:'+key,snapshot());say('Quick save stored.')});
 act('ql',async()=>{const s=await get('quick:'+key);if(!s)return say('No quick save yet.');
   if(x.state_load(copyIn(s),s.length))return say('This quick save no longer loads.');play()});
