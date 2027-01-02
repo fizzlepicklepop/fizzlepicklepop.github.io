@@ -4536,7 +4536,7 @@ async function openLobby(mode = MP.lobbyMode || 'auto') {
           if (m.type === 'remove') { MP.listings.delete(key); drawLobby(); return; }
           if (m.type !== 'ad' || !validMode(m.mode) || !Number.isInteger(m.count) || m.count < 1 || m.count > mpCap(m.mode)) return;
           const now = Date.now();
-          if (typeof m.ts === 'number' && Math.abs(now - m.ts) > 30000) return;
+          if (typeof m.ts === 'number' && Math.abs(now - m.ts) > 300000) return;
           if (MP.listings.size >= 100 && !MP.listings.has(key)) return;
           const roomProvider = m.p === 'torrent' ? 'torrent' : (m.p === 'nostr' ? 'nostr' : prov);
           const existing = MP.listings.get(key);
@@ -4548,7 +4548,7 @@ async function openLobby(mode = MP.lobbyMode || 'auto') {
             hostName: cleanText(m.hostName, 18) || 'Host', mode: m.mode,
             count: m.count, cap: mpCap(m.mode), phase: m.phase === 'playing' ? 'playing' : 'waiting',
             startMission: Math.max(1, Math.min(100, parseInt(m.startMission, 10) || 1)),
-            seen: typeof m.ts === 'number' ? Math.min(now, m.ts) : now
+            seen: now
           });
           drawLobby();
         });
