@@ -1,0 +1,46 @@
+/* v2.5: visible safety row + a stronger local-turn signal in both layouts. */
+.player-zone .protections-row{order:1;flex:0 0 auto;min-height:0;max-height:none;flex-wrap:nowrap;overflow:visible;gap:4px}
+.player-zone .protections-row:empty{display:none}
+.player-zone .piles-row{order:2}
+.player-zone .safety-protection{flex:0 0 auto}
+.player-zone .protections-many .prot-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.player-zone .protections-many .safety-protection{position:relative;padding:1px 3px}
+.player-zone .protections-many .prot-coup{position:absolute;right:0;bottom:0;font-size:.55rem}
+body.mobile-layout .player-zone .protections-row,
+body.mobile-layout.mobile-compact .player-zone .protections-row{max-height:none;overflow:visible;flex-wrap:nowrap;gap:2px}
+body.mobile-layout.mobile-compact .player-zone .protections-many .safety-protection{padding:0}
+@media(max-width:1200px){
+  body.mobile-layout .players-grid.cols-2 .safety-protection{position:relative;padding:0}
+  body.mobile-layout .players-grid.cols-2 .prot-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.mobile-layout .players-grid.cols-2 .prot-coup{position:absolute;right:0;bottom:0;font-size:.55rem}
+}
+@media(max-width:740px) and (orientation:portrait){
+  body.mobile-layout:not(.landscape-required) .players-grid.cols-2,
+  body.mobile-layout:not(.landscape-required) .players-grid.cols-2:has(>.player-zone:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Allow desktop piles to flex into the remaining height rather than pushing badges below a scrollable field. */
+body:not(.mobile-layout) .players-grid{grid-auto-rows:minmax(0,1fr);align-content:stretch;overflow:hidden}
+body:not(.mobile-layout) .player-zone{min-height:0;min-width:0;overflow:hidden;gap:4px;padding:6px 8px}
+body:not(.mobile-layout) .player-zone .progress{height:5px;flex-shrink:0}
+body:not(.mobile-layout) .player-zone .mp-hand-count{margin:0;flex-shrink:0}
+body:not(.mobile-layout) .piles-row{flex:1 1 auto;min-height:0;align-items:stretch;overflow:hidden}
+body:not(.mobile-layout) .pile-slot{flex:0 1 var(--pile-w);min-height:0;min-width:0;align-items:stretch;justify-content:flex-start;gap:2px}
+body:not(.mobile-layout) .mini-card{height:auto;width:100%;max-height:clamp(62px,9.1vh,112px);min-height:0;flex:1 1 auto}
+body:not(.mobile-layout) .pile-label{flex-shrink:0;text-align:center}
+/* Make the whole table feel green only when this device can act. Discard red wins. */
+body.your-turn:not(.discard-active),
+body.your-turn:not(.discard-active) .app-shell{background:#165d37}
+body.your-turn:not(.discard-active) .workspace{background:linear-gradient(135deg,#287447,#144b31 85%)}
+body.your-turn:not(.discard-active) header{background:#166e40;border-bottom-color:#a4ffb1}
+body.your-turn:not(.discard-active) .hand-dock{background:linear-gradient(0deg,#1b7546,#165b39);box-shadow:inset 0 0 0 2px #8df5a7;animation:readyTurnPulse 2.2s ease-in-out infinite}
+body.your-turn:not(.discard-active) .turn-cue{background:#b8ff9d;color:#092e16;border-color:#e2ffd1;font-size:.92rem;letter-spacing:.04em;animation:readyCuePulse 2.2s ease-in-out infinite}
+body.your-turn:not(.discard-active) .player-zone.your-turn-board:not(.target){background:linear-gradient(160deg,#286348,#173b32);outline:2px solid #a3ffac;outline-offset:-3px;box-shadow:0 0 14px #86f7ad99}
+body.mobile-layout.your-turn:not(.discard-active) .turn-cue{font-size:.80rem}
+body.mobile-layout.mobile-compact.your-turn:not(.discard-active) .turn-cue{font-size:.67rem;padding:3px 5px}
+body.mobile-layout.mobile-micro.your-turn:not(.discard-active) .turn-cue{font-size:.60rem}
+@keyframes readyTurnPulse{0%,100%{box-shadow:inset 0 0 0 2px #68e894}50%{box-shadow:inset 0 0 0 3px #d2ffb8,inset 0 0 24px #92fbaa66}}
+@keyframes readyCuePulse{0%,100%{box-shadow:0 0 5px #c3ffba66}50%{box-shadow:0 0 15px 3px #caffacb3}}
+@media(prefers-reduced-motion:reduce){
+  body.your-turn:not(.discard-active) .hand-dock,body.your-turn:not(.discard-active) .turn-cue,
+  body.your-turn:not(.discard-active) .player-zone.your-turn-board{animation:none!important}
+}

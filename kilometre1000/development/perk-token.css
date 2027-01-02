@@ -1,0 +1,120 @@
+/* v2.6 — user-supplied circular perk medals, scaled to the actual field width. */
+body .player-zone .protections-row{
+  --perk-size:clamp(40px,5vh,56px);
+  --perk-gap:5px;
+  gap:var(--perk-gap);
+  align-items:center;
+  justify-content:flex-start;
+}
+body.mobile-layout .player-zone .protections-row{
+  --perk-size:clamp(32px,6.5vh,68px);
+  --perk-gap:4px;
+  gap:var(--perk-gap);
+}
+body.mobile-layout.mobile-compact .player-zone .protections-row{--perk-size:26px;--perk-gap:3px;gap:var(--perk-gap)}
+body.mobile-layout.mobile-tight .player-zone .protections-row{--perk-size:22px;--perk-gap:2px;gap:var(--perk-gap)}
+body.mobile-layout.mobile-micro .player-zone .protections-row{--perk-size:18px;--perk-gap:2px;gap:var(--perk-gap)}
+body.mobile-layout.mobile-ultra .player-zone .protections-row{--perk-size:14px;--perk-gap:2px;gap:var(--perk-gap)}
+/* Reserve room for exactly four across, even when only one has been earned. */
+body .player-zone .protections-row button.safety-protection,
+body .player-zone .protections-row button.safety-protection:hover,
+body .player-zone .protections-row button.safety-protection:active{
+  position:relative;
+  display:inline-flex;
+  width:min(var(--perk-size),calc((100% - 3 * var(--perk-gap))/4));
+  aspect-ratio:1;
+  height:auto;
+  min-width:0;
+  flex:0 0 auto;
+  border:0;
+  border-radius:50%;
+  padding:0;
+  background:transparent;
+  box-shadow:0 1px 3px #0009;
+  transform:none;
+  cursor:pointer;
+  overflow:visible;
+}
+body .player-zone .protections-row button.safety-protection:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:1px;
+}
+body .player-zone .protections-row button.safety-protection:hover{
+  box-shadow:0 0 0 1px #ecffe0,0 1px 5px #000a;
+}
+body .player-zone .protections-row button.safety-protection .perk-token{
+  display:block;
+  width:100%;
+  height:100%;
+  flex:none;
+  overflow:hidden;
+  border-radius:50%;
+  filter:none;
+}
+body .player-zone .protections-row button.safety-protection.cf{
+  box-shadow:0 0 0 1px #ffbd5d,0 1px 3px #000b;
+}
+body .player-zone .protections-row button.safety-protection .prot-coup{
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:clamp(9px,29%,16px);
+  aspect-ratio:1;
+  right:-1px;
+  bottom:-1px;
+  line-height:1;
+  border:1px solid #ffeac0;
+  border-radius:50%;
+  color:#462100;
+  background:#ffca61;
+  font-size:clamp(7px,1vw,12px);
+  filter:none;
+}
+body.mobile-layout.mobile-compact .player-zone .protections-row button.safety-protection .prot-coup{
+  font-size:7px;
+  border:0;
+}
+body.mobile-layout.mobile-ultra .player-zone .protections-row button.safety-protection .prot-coup{
+  font-size:6px;
+  width:7px;
+}
+#perkInspector{
+  position:fixed;inset:0;margin:auto;
+  width:min(90vw,560px);
+  max-width:none;
+  max-height:calc(100dvh - 20px);
+  overflow:auto;
+  border:1.5px solid #72d499;
+  border-radius:18px;
+  color:#f7f8fa;
+  background:#211e49;
+  box-shadow:0 18px 70px #0009;
+  padding:20px;
+}
+#perkInspector[open]{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  align-items:center;gap:20px;
+}
+#perkInspector::backdrop{background:#080b17c9;backdrop-filter:blur(3px)}
+.perk-inspector-art{width:100%;max-width:min(250px,52dvh);margin:auto}
+.perk-inspector-art .perk-token{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 3px 8px #0009}
+.perk-inspector-body{display:flex;min-width:0;flex-direction:column;gap:10px}
+.perk-inspector-body h2{color:#e4ffd7;font-size:1.45rem;line-height:1.05}
+.perk-inspector-body p{font-size:.9rem;line-height:1.4}
+.perk-inspector-permanent{color:#b6ffc5;font-weight:700}
+.perk-inspector-coup{color:#ffcf6d;font-weight:800}
+#perkInspectorClose{align-self:flex-end;padding:8px 22px}
+@media(max-height:420px){
+  #perkInspector{padding:12px}
+  #perkInspector[open]{gap:12px}
+  .perk-inspector-art{max-width:min(170px,55dvh)}
+  .perk-inspector-body{gap:5px}
+  .perk-inspector-body h2{font-size:1.12rem}
+  .perk-inspector-body p{font-size:.75rem;line-height:1.25}
+  #perkInspectorClose{padding:5px 16px}
+}
+@media(max-width:420px) and (orientation:portrait){
+  #perkInspector[open]{grid-template-columns:1fr}
+  .perk-inspector-art{max-width:min(150px,40vw)}
+}

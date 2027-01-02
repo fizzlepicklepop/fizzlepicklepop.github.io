@@ -1,0 +1,94 @@
+  <div class="modal-backdrop hidden mp-overlay" id="onlineModal">
+    <section class="modal mp-modal" aria-labelledby="mpTitle">
+      <div class="mp-heading"><div><h2 id="mpTitle">Online multiplayer</h2><p class="mp-note">Play with friends or find a public race.</p></div><button id="mpClose" aria-label="Close online multiplayer">✕</button></div>
+      <div class="mp-fields">
+        <label>Player name<input id="mpName" maxlength="18" placeholder="Your nickname" autocomplete="nickname"></label>
+        <label>Connection method<select id="mpProvider"><option value="nostr">Automatic · Nostr</option><option value="torrent">Alternate · BitTorrent</option></select></label>
+      </div>
+      <div class="mp-pill" id="mpLobbyStatus" role="status">Connecting to the public lobby…</div>
+      <div class="mp-section">
+        <div class="mp-sectionhead"><h3>Public rooms</h3><button id="mpRefresh">Refresh</button></div>
+        <div class="mp-list" id="mpRooms" aria-live="polite"></div>
+      </div>
+      <div class="mp-section">
+        <h3>Create a room</h3>
+        <div class="mp-fields">
+          <label>Room name<input id="mpRoomName" maxlength="32" placeholder="Weekend race"></label>
+          <label>Players<select id="mpMode"><option value="2">2 · Duel</option><option value="3">3 · Free-for-all</option><option value="4">4 · Free-for-all</option><option value="4t">4 · 2v2 teams</option></select></label>
+          <label>Visibility<select id="mpVisibility"><option value="public">Public</option><option value="private">Private (unlisted)</option></select></label>
+        </div>
+        <label class="mp-check"><input type="checkbox" id="mpAllowCpu" checked><span>Fill empty seats with CPUs <small>Players can join mid-race and take over.</small></span></label>
+        <label class="mp-check"><input type="checkbox" id="mpFairDeal" checked><span>Fair Deal <small>Balanced hands, spaced perks and help when stuck. Uncheck for Pure Random.</small></span></label>
+        <label class="mp-check"><input type="checkbox" id="mpRecycle" checked><span>Reshuffle when draw deck is empty <small>Uncheck for classic finite-deck rules.</small></span></label>
+        <button class="btn-primary mp-full" id="mpCreate">Create room</button>
+      </div>
+      <div class="mp-section">
+        <h3>Join by invitation</h3>
+        <div class="mp-invite"><input id="mpInvite" placeholder="Paste invite link or code" spellcheck="false" aria-label="Invite link or code"><button id="mpJoin">Join</button></div>
+      </div>
+      <details class="mp-advanced" id="advancedNetwork">
+        <summary>⚙ Advanced network settings</summary>
+        <p class="mp-note">Normal play needs none of these settings. Custom signaling lists replace the bundled list for that strategy; everyone using a custom list needs at least one common working server.</p>
+        <div class="network-fields">
+          <label>Custom Nostr relays (one wss:// URL per line)<textarea id="netNostr" rows="3" maxlength="8192" spellcheck="false" placeholder="Empty = bundled defaults"></textarea></label>
+          <label>Custom WebTorrent trackers (one wss:// URL per line)<textarea id="netTorrent" rows="3" maxlength="8192" spellcheck="false" placeholder="Empty = bundled defaults"></textarea></label>
+          <label>Extra STUN servers (one stun: URL per line)<textarea id="netStun" rows="3" maxlength="8192" spellcheck="false" placeholder="stun:example.org:3478"></textarea></label>
+          <details class="net-defaults"><summary>View bundled server pools</summary><b>Nostr relays</b><pre id="netDefaultNostr"></pre><b>WebTorrent trackers</b><pre id="netDefaultTorrent"></pre><b>STUN servers</b><pre id="netDefaultStun"></pre></details>
+          <label>Optional TURN server URL<input id="netTurnUrl" maxlength="512" placeholder="turn:relay.example.org:3478" spellcheck="false"></label>
+          <div class="mp-fields"><label>TURN username<input id="netTurnUser" maxlength="256" autocomplete="off"></label><label>TURN credential<input id="netTurnPass" type="password" maxlength="512" autocomplete="off"></label></div>
+          <p class="mp-note">TURN is disabled by default. Credentials are stored locally in this browser, not sent to other players. Only supply a server you trust; its operator may have charges or limits.</p>
+        </div>
+        <div class="mp-room-actions"><button id="netReset">Reset to defaults</button><button class="btn-primary" id="netSave">Save settings</button></div>
+        <p class="mp-note" id="netSettingsStatus" role="status"></p>
+        <details id="directSettings" class="mp-advanced direct-settings">
+          <summary>Direct connect (offline / copy-paste)</summary>
+          <p class="mp-note">No public lobby or signaling service. Exchange an offer and answer with each guest using a trusted messaging app or local transfer. Host options above set the room size and rules. A new handshake is needed after disconnection.</p>
+          <label class="mp-check"><input type="checkbox" id="directLanOnly" checked><span>LAN / no STUN or TURN <small>Both players can try this on the same network. Uncheck on both sides to use saved ICE servers for remote play.</small></span></label>
+          <button class="btn-primary mp-full" id="directHost">Create direct room</button>
+          <label>Received host offer<textarea id="directOfferIn" rows="3" maxlength="100000" spellcheck="false" placeholder="Paste the complete offer code"></textarea></label>
+          <button class="mp-full" id="directJoin">Accept offer &amp; create answer</button>
+          <p id="directLobbyStatus" class="mp-note" role="status"></p>
+        </details>
+        <p class="mp-note">If your browser blocks P2P or saving on file://, run <code>python -m http.server 8000</code> in the game folder and open <code>http://localhost:8000/</code>.</p>
+      </details>
+      <p class="mp-note">Free peer-to-peer connectivity. No account required. Optional connection fallbacks are in Advanced network settings.</p>
+    </section>
+  </div>
+  <div class="modal-backdrop hidden mp-overlay" id="roomModal">
+    <section class="modal mp-modal" aria-labelledby="mpRoomTitle">
+      <div class="mp-heading"><div><h2 id="mpRoomTitle">Race room</h2><p id="mpRoomMeta" class="mp-note"></p></div><button id="mpRoomClose" aria-label="Close room information">✕</button></div>
+      <div class="mp-pill" role="status" id="mpRoomStatus">Connecting…</div>
+      <div class="mp-list" id="mpSeats"></div>
+      <div class="mp-section" id="mpNormalInvite"><h3>Invite players</h3><div class="mp-invite"><input id="mpInviteOut" readonly aria-label="Room invite link"><button id="mpCopy">Copy</button></div><p class="mp-note">Anyone with this invite can request a seat. Share private invites only with trusted friends.</p></div>
+      <div id="mpDirectPanel" class="mp-section hidden">
+        <h3>Direct connection</h3>
+        <p class="mp-pill" id="directRoomStatus" role="status"></p>
+        <div id="directHostPanel" class="hidden">
+          <p class="mp-note">Generate a separate offer for each guest. Send it privately, then paste their answer here. Available CPU seats can be filled during the race.</p>
+          <div class="mp-room-actions"><button class="btn-primary" id="directGenerate">Generate offer</button><button id="directCancelOffer" disabled>Cancel offer</button></div>
+          <label>Offer to send<textarea id="directOfferOut" rows="3" readonly spellcheck="false"></textarea></label>
+          <button class="mp-full" id="directCopyOffer" disabled>Copy offer</button>
+          <label>Guest answer<textarea id="directAnswerIn" rows="3" maxlength="100000" spellcheck="false" placeholder="Paste the guest’s complete answer"></textarea></label>
+          <button class="btn-primary mp-full" id="directApplyAnswer" disabled>Connect guest</button>
+        </div>
+        <div id="directGuestPanel" class="hidden">
+          <p class="mp-note">Send this answer back to the host, who must paste it to complete the connection. Keep the game open.</p>
+          <label>Your answer<textarea id="directAnswerOut" rows="3" readonly spellcheck="false"></textarea></label>
+          <button class="mp-full" id="directCopyAnswer" disabled>Copy answer</button>
+        </div>
+        <p class="mp-note">Direct codes contain temporary connection details. Share only with people you intend to play with.</p>
+      </div>
+      <div class="mp-section hidden mp-resize" id="mpRoomResizeOption">
+        <label for="mpRoomMode">Room player count</label>
+        <div class="mp-invite"><select id="mpRoomMode"><option value="2">2 · Duel</option><option value="3">3 · Free-for-all</option><option value="4">4 · Free-for-all</option><option value="4t">4 · 2v2 teams</option></select><button id="mpApplyRoomMode" class="btn-primary" disabled>Apply</button></div>
+        <button id="mpCancelRoomResize" class="hidden mp-full">Cancel pending change</button>
+        <p id="mpResizeHelp" class="mp-note" role="status" aria-live="polite"></p>
+      </div>
+      <label class="mp-check hidden" id="mpRoomCpuOption"><input type="checkbox" id="mpRoomAllowCpu" checked><span>Allow starting with CPUs <small>Humans can take over available seats during the race.</small></span></label>
+      <label class="mp-check hidden" id="mpRoomFairDealOption"><input type="checkbox" id="mpRoomFairDeal" checked><span>Fair Deal <small>Uncheck for Pure Random. Applies to the next race.</small></span></label>
+      <label class="mp-check hidden" id="mpRoomRecycleOption"><input type="checkbox" id="mpRoomRecycle" checked><span>Reshuffle when draw deck is empty <small>Applies to the next race.</small></span></label>
+      <div class="mp-room-actions"><button id="mpLeave" class="mp-danger">Leave room</button><button id="mpStart" class="btn-primary" disabled>Start race</button></div>
+      <button id="mpReset" class="mp-full mp-danger hidden">End race and reopen room</button>
+      <button id="mpReturn" class="mp-full hidden">Return to race</button>
+    </section>
+  </div>

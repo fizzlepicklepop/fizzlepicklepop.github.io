@@ -1,0 +1,78 @@
+.mp-online-entry{width:100%;padding:13px;margin-top:10px;font-size:1rem;background:#283b57;color:#fff;border:1px solid #6382aa}
+.mp-note{color:#c5cbd8;font-size:.8rem;line-height:1.4;margin:7px 0}
+.mp-overlay{z-index:125;padding:10px;overflow:auto;align-items:center;justify-content:center}
+.mp-modal{width:min(100%,560px);max-width:560px;text-align:left;max-height:94dvh;padding:23px;overflow:auto}
+.mp-heading,.mp-sectionhead,.mp-invite,.mp-room-actions{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mp-heading h2{margin:0;color:#facc15;font-size:1.65rem}.mp-heading button{min-width:38px;align-self:flex-start}
+.mp-section{border-top:1px solid #394661;padding-top:13px;margin-top:13px}.mp-section h3{font-size:1rem;margin-bottom:9px;color:#fff}
+.mp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.mp-fields label{font-size:.78rem;color:#d9e2f0;display:grid;gap:5px}.mp-fields input,.mp-fields select,.mp-invite input{width:100%;min-width:0;background:#141d30;border:1px solid #536780;border-radius:9px;padding:10px;color:white;font:inherit;user-select:text}
+.mp-pill{padding:9px 11px;border-radius:9px;background:#0e182b;border:1px solid #385171;color:#bfe6ff;font-size:.84rem;margin:9px 0;line-height:1.35}
+.mp-list{display:grid;gap:7px;max-height:180px;overflow:auto}.mp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #42536d;background:#1e2d44;padding:9px 11px;border-radius:10px;min-height:48px}
+.mp-row strong{display:block;color:#fff;overflow-wrap:anywhere;font-size:.9rem}.mp-row small{color:#c5d2e7;font-size:.75rem}.mp-row button{flex-shrink:0;padding:7px 12px}.mp-empty{font-size:.85rem;color:#c2ccdc;padding:12px 3px}
+.mp-full{width:100%;padding:12px;margin-top:5px}.mp-room-actions{margin-top:14px}.mp-room-actions button{flex:1;padding:11px}.mp-danger{color:#ffc3c3;background:#402532;border-color:#914154}
+.mp-net{color:#a8f0c5!important;white-space:nowrap}.mp-net.mp-offline{color:#ffc0a4!important}.mp-invite button{flex-shrink:0}
+.mp-modal [disabled]{opacity:.5;cursor:not-allowed}.mp-modal input:focus,.mp-modal select:focus,.mp-modal button:focus-visible{outline:2px solid #facc15;outline-offset:2px}
+@media(max-width:600px){.mp-modal{padding:15px;max-height:96dvh}.mp-heading h2{font-size:1.3rem}.mp-fields{grid-template-columns:1fr 1fr}.mp-list{max-height:135px}.mp-heading button{padding:6px}.mp-modal .mp-section{margin-top:9px;padding-top:9px}}
+.mp-net.hidden,.mp-modal .hidden{display:none!important}
+.mp-hand-count{color:#c9d4e8;font-size:.68rem;line-height:1.2;margin:4px 0 2px}
+.discard-stack.has-card{background:#fbf3dc!important;color:#2a2118!important;border-color:#c4aa73!important}
+
+/* Color identity: a restrained tint and edge match the actual track token. */
+.player-zone {
+  --seat-color:#6d66d6;
+  border-color:color-mix(in srgb,var(--seat-color) 46%,var(--border));
+  border-left:4px solid color-mix(in srgb,var(--seat-color) 85%,#fff 15%);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--seat-color) 14%,var(--panel)) 0%,var(--panel) 62%);
+}
+.player-zone.active-turn {
+  border-color:var(--gold);border-left-color:var(--seat-color);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--seat-color) 19%,#332c4c),var(--panel) 70%);
+}
+.player-zone.target {border-color:#ff5252}
+.player-zone .progress i{background:linear-gradient(90deg,color-mix(in srgb,var(--seat-color) 70%,#fff),var(--seat-color))}
+.mp-row[style*="--seat-color"]{border-left:4px solid var(--seat-color);background:linear-gradient(125deg,color-mix(in srgb,var(--seat-color) 15%,#1e2d44),#1e2d44)}
+.mp-check{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #475b78;border-radius:9px;background:#1b2a42;color:#fff;font-size:.85rem;margin:8px 0;cursor:pointer}
+.mp-check input{width:19px;height:19px;flex:0 0 19px;accent-color:#facc15}
+.mp-check small{display:block;font-size:.7rem;color:#c5d2e7;line-height:1.3;margin-top:2px}
+
+/* v2.1: make mileage a prominent, independent score. */
+.player-head{gap:8px;min-width:0}
+.player-head>span:first-child{min-width:0;overflow-wrap:anywhere}
+.km-badge{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;flex:0 0 auto;white-space:nowrap;font-size:1.55rem;line-height:.95;letter-spacing:0;font-variant-numeric:tabular-nums}
+.km-main{display:block}
+.km-unit{font-size:.55em;vertical-align:baseline}
+.km-200{font-family:Nunito,sans-serif;font-size:.60rem;font-weight:800;color:#d9c98e;margin-top:2px;line-height:1.1}
+.setup-rule{text-align:left}
+#deckRule{line-height:1.1}
+
+/* Only the local actionable turn receives these persistent green accents.
+   The existing token colors, active border and hazard target colors remain. */
+.turn-cue{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;white-space:nowrap;border-radius:999px;background:#b7ffce;color:#062c1c;border:1px solid #e3ffe9;padding:6px 11px;font-weight:900;font-size:.85rem;letter-spacing:.045em;box-shadow:0 0 15px #47e89d80}
+.turn-cue[hidden]{display:none!important}
+body.your-turn{background:radial-gradient(ellipse at 50% 100%,#184a37 0%,#141238 72%)}
+body.your-turn header{background:#164534;border-bottom-color:#65f2a7}
+body.your-turn .hand-dock{background:linear-gradient(0deg,#153e30,#183d32);box-shadow:inset 0 0 0 2px #6aefa3}
+.player-zone.your-turn-board:not(.target){outline:2px solid #9bf7b9;outline-offset:-3px;box-shadow:0 0 14px #50db9c99}
+body.your-turn .status-msg{color:#e4ffec}
+body.your-turn .turn-cue{animation:turnCueGlow 2s ease-in-out infinite}
+@keyframes turnCueGlow{50%{box-shadow:0 0 17px #9effc5b3}}
+.advanced-entry{background:transparent;border-color:transparent;box-shadow:none!important;color:#c5d2e7;font-size:.76rem;padding:3px 8px;width:100%}
+.mp-advanced{border:1px solid #40516b;border-radius:10px;padding:10px;margin-top:13px;background:#17243a}
+.mp-advanced>summary,.net-defaults>summary{cursor:pointer;color:#bfe6ff;font-weight:800;font-size:.86rem}
+.mp-advanced[open]>summary{margin-bottom:9px}
+.mp-advanced label,#mpDirectPanel label{display:grid;gap:5px;font-size:.77rem;color:#d9e2f0;margin:8px 0}
+.mp-advanced label.mp-check{display:flex;align-items:center}
+.mp-advanced textarea,.mp-advanced input:not([type=checkbox]),#mpDirectPanel textarea{width:100%;min-width:0;background:#111a2c;color:#fff;border:1px solid #536780;border-radius:8px;padding:8px;font:inherit;user-select:text;resize:vertical}
+.mp-advanced textarea,#mpDirectPanel textarea{font-family:monospace;font-size:.72rem;line-height:1.35;word-break:break-all}
+.mp-advanced .mp-fields{margin:0}
+.mp-advanced .mp-fields label{margin:2px 0}
+.net-defaults{margin:6px 0 12px;font-size:.72rem;color:#c5d2e7}
+.net-defaults pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;background:#10192a;padding:6px;border-radius:6px;margin:4px 0 8px}
+.mp-advanced code{overflow-wrap:anywhere;color:#f9dc91}
+#directRoomStatus{overflow-wrap:anywhere}
+#mpDirectPanel .mp-room-actions{margin-top:6px}
+.mp-resize label{display:block;font-size:.84rem;font-weight:800;margin-bottom:6px;color:#e3e1ff}
+.mp-resize select{flex:1;min-width:0;background:#242449;color:var(--text);border:1px solid #595b9e;border-radius:9px;font:inherit;padding:8px}
+.mp-resize #mpResizeHelp{min-height:1em;margin-top:5px}
+.mp-resize #mpCancelRoomResize{margin-top:5px}

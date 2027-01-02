@@ -1,0 +1,113 @@
+/* Landscape phone geometry follows the measured visual viewport. Larger iPads
+   and desktop retain their spacious layouts. Keep horizontal notch insets. */
+body.mobile-layout.mobile-compact{
+  --card-h:clamp(86px,calc(var(--mb-usable-height,100dvh)*.30),142px);
+  --card-w:clamp(62px,11.2vw,114px);
+  --compact-head:34px;
+  --compact-track:clamp(32px,calc(var(--mb-usable-height,100dvh)*.115),56px);
+  --compact-pile:clamp(30px,calc(var(--mb-usable-height,100dvh)*.105),47px);
+}
+body.mobile-layout.mobile-compact .app-shell{grid-template-rows:var(--compact-head) minmax(0,1fr) auto}
+body.mobile-layout.mobile-compact header{padding:0 4px;gap:4px}
+body.mobile-layout.mobile-compact header .logo{font-size:.89rem}
+body.mobile-layout.mobile-compact .header-stats{gap:3px}
+body.mobile-layout.mobile-compact .header-stats button{padding:3px 7px;min-height:29px;line-height:1}
+body.mobile-layout.mobile-compact .workspace{grid-template-rows:var(--compact-track) minmax(0,1fr);padding:2px 3px;gap:3px}
+body.mobile-layout.mobile-compact .board-pane{border-width:1px;border-radius:7px}
+body.mobile-layout.mobile-compact .side-pane{grid-template-columns:73px minmax(0,1fr);gap:3px;min-height:0}
+body.mobile-layout.mobile-compact .deck-tray{padding:3px;gap:3px;border-radius:7px}
+body.mobile-layout.mobile-compact .tray-group{gap:3px}
+body.mobile-layout.mobile-compact .deck-stack,body.mobile-layout.mobile-compact .discard-stack{width:28px;height:37px;flex-basis:28px;padding:1px;font-size:.62rem;border-radius:5px}
+body.mobile-layout.mobile-compact .tray-group>div:not(.deck-stack):not(.discard-stack)>div:first-child{font-size:.53rem!important}
+body.mobile-layout.mobile-compact .tray-group>div:not(.deck-stack):not(.discard-stack)>div:nth-child(2){font-size:.49rem!important}
+body.mobile-layout.mobile-compact .players-grid{gap:3px;padding:0}
+body.mobile-layout.mobile-compact .player-zone{padding:3px;gap:2px;border-radius:7px}
+body.mobile-layout.mobile-compact .player-head{line-height:1;gap:2px}
+body.mobile-layout.mobile-compact .progress{height:3px;flex-shrink:0}
+body.mobile-layout.mobile-compact .mp-hand-count{font-size:.55rem;line-height:1.1}
+body.mobile-layout.mobile-compact .piles-row{gap:3px;flex-shrink:1;min-height:0}
+body.mobile-layout.mobile-compact .pile-slot{gap:1px;min-height:0}
+body.mobile-layout.mobile-compact .mini-card{height:var(--compact-pile);padding:1px;border-radius:5px;grid-template-columns:20px minmax(0,1fr);font-size:.60rem}
+body.mobile-layout.mobile-compact .mini-card svg,body.mobile-layout.mobile-compact .mini-card .art-ring{width:20px;height:20px}
+body.mobile-layout.mobile-compact .pile-label{line-height:1;font-size:.48rem}
+body.mobile-layout.mobile-compact .protections-row{gap:2px;min-height:0;flex-shrink:0;max-height:none}
+body.mobile-layout.mobile-compact .protections-row:empty{display:none}
+body.mobile-layout.mobile-compact .safety-protection svg{width:20px;height:20px;flex-basis:20px}
+body.mobile-layout.mobile-compact .hand-dock{padding:1px 3px 2px;gap:0}
+body.mobile-layout.mobile-compact .action-bar{min-height:26px;gap:3px}
+body.mobile-layout.mobile-compact .turn-cue{padding:3px 6px;font-size:.58rem}
+body.mobile-layout.mobile-compact .btn-discard-mode{padding:3px 7px;min-height:26px}
+body.mobile-layout.mobile-compact .status-msg{min-width:0;line-height:1.05}
+body.mobile-layout.mobile-compact .hand-cards{min-height:calc(var(--card-h) + 3px);padding:1px 2px 2px;gap:4px}
+body.mobile-layout.mobile-compact .hand-cards .card{padding:1px;border-width:2px}
+body.mobile-layout.mobile-compact .hand-cards .card.safety{width:max(var(--card-w),88px)}
+body.mobile-layout.mobile-compact .mp-modal{padding:8px;max-height:calc(var(--mb-viewport-height,100dvh) - 4px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+body.mobile-layout.mobile-compact .modal-backdrop{padding-top:max(2px,env(safe-area-inset-top));padding-bottom:max(2px,env(safe-area-inset-bottom))}
+body.mobile-layout.mobile-compact .mp-modal .mp-section{margin-top:6px;padding-top:6px}
+body.mobile-layout.mobile-compact .mp-modal .mp-pill{margin:3px 0;padding:4px 6px}
+body.mobile-layout.mobile-compact .mp-modal .mp-row{min-height:32px;padding:3px 6px}
+body.mobile-layout.mobile-compact .mp-modal .mp-check{padding:3px 6px;margin:3px 0}
+body.mobile-layout.mobile-compact .mp-modal .mp-list{max-height:112px}
+body.mobile-layout.mobile-tight{
+  --compact-head:30px;--compact-track:clamp(27px,calc(var(--mb-usable-height,100dvh)*.105),38px);
+  --card-h:clamp(86px,calc(var(--mb-usable-height,100dvh)*.30),108px);
+  --compact-pile:clamp(26px,calc(var(--mb-usable-height,100dvh)*.095),35px);
+}
+body.mobile-layout.mobile-tight .header-stats button{padding:2px 6px;min-height:26px;font-size:.66rem}
+body.mobile-layout.mobile-tight .workspace{padding:1px 3px;gap:2px}
+body.mobile-layout.mobile-tight .side-pane{gap:2px}
+body.mobile-layout.mobile-tight .players-grid{gap:2px}
+body.mobile-layout.mobile-tight .player-zone{padding:2px 3px;gap:2px}
+body.mobile-layout.mobile-tight .progress{height:2px}
+body.mobile-layout.mobile-tight .km-badge{font-size:1.06rem}
+body.mobile-layout.mobile-tight .mp-hand-count{font-size:.51rem}
+body.mobile-layout.mobile-tight .hand-dock{padding:1px 3px 1px}
+body.mobile-layout.mobile-tight .hand-cards{gap:3px;padding:1px 2px;min-height:calc(var(--card-h) + 2px)}
+body.mobile-layout.mobile-tight .safety-protection svg{width:18px;height:18px;flex-basis:18px}
+body.mobile-layout.mobile-tight .deck-stack,body.mobile-layout.mobile-tight .discard-stack{height:33px}
+body.mobile-layout.mobile-micro{
+  --compact-head:27px;--compact-track:27px;--compact-pile:25px;
+  --card-h:clamp(80px,calc(var(--mb-usable-height,100dvh)*.29),88px);
+}
+body.mobile-layout.mobile-micro .header-stats button{min-height:24px;font-size:.62rem;padding:2px 5px}
+body.mobile-layout.mobile-micro header .logo{font-size:.76rem}
+body.mobile-layout.mobile-micro .player-zone{padding:1px 2px;gap:1px}
+body.mobile-layout.mobile-micro .player-head{font-size:.61rem}
+body.mobile-layout.mobile-micro .km-badge{font-size:1rem}
+body.mobile-layout.mobile-micro .mini-card{grid-template-columns:18px minmax(0,1fr);font-size:.53rem}
+body.mobile-layout.mobile-micro .mini-card svg,body.mobile-layout.mobile-micro .mini-card .art-ring{width:18px;height:18px}
+body.mobile-layout.mobile-micro .player-zone .safety-protection svg{width:16px;height:16px;flex-basis:16px}
+body.mobile-layout.mobile-micro .deck-tray{padding:2px;gap:2px}
+body.mobile-layout.mobile-micro .deck-stack,body.mobile-layout.mobile-micro .discard-stack{height:28px}
+body.mobile-layout.mobile-micro .action-bar{min-height:23px}
+body.mobile-layout.mobile-micro .btn-discard-mode{min-height:23px;padding:2px 6px;font-size:.61rem}
+body.mobile-layout.mobile-micro .hand-cards .card .card-banner{padding:1px;margin-top:0}
+body.mobile-layout.mobile-micro .card.safety .card-effect{padding:1px 0;margin:1px 0 0;line-height:1;gap:0;font-size:.50rem}
+body.mobile-layout.mobile-micro .card.safety .card-title{font-size:.60rem}
+body.mobile-layout.mobile-micro .card-sub{line-height:1}
+body.mobile-layout.mobile-ultra{--compact-head:25px;--compact-track:24px;--compact-pile:22px;--card-h:76px}
+body.mobile-layout.mobile-ultra .workspace{padding:0 2px;gap:1px}
+body.mobile-layout.mobile-ultra .side-pane{grid-template-columns:65px minmax(0,1fr);gap:1px}
+body.mobile-layout.mobile-ultra .players-grid{gap:1px}
+body.mobile-layout.mobile-ultra .deck-tray{padding:1px}
+body.mobile-layout.mobile-ultra .deck-stack,body.mobile-layout.mobile-ultra .discard-stack{height:25px;width:24px;flex-basis:24px}
+body.mobile-layout.mobile-ultra .player-zone .safety-protection svg{width:14px;height:14px;flex-basis:14px}
+body.mobile-layout.mobile-ultra .action-bar{min-height:22px}
+body.mobile-layout.mobile-ultra .btn-discard-mode{min-height:22px}
+body.mobile-layout.mobile-ultra .hand-dock{padding:0 2px}
+body.mobile-layout.mobile-ultra .hand-cards{padding:0 1px 1px;gap:2px;min-height:calc(var(--card-h) + 1px)}
+/* Real short visual viewports can occur even on a tablet CSS viewport. */
+body.mobile-layout.mobile-compact .protections-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+body.mobile-layout.mobile-compact .safety-protection .prot-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.mobile-layout.mobile-compact .safety-protection{padding:0;position:relative}
+body.mobile-layout.mobile-compact .safety-protection .prot-coup{position:absolute;right:0;bottom:0;font-size:.50rem}
+body.mobile-layout.mobile-compact .player-zone .mp-hand-count{flex-shrink:0}
+/* In the smallest viewports, redundant progress bars and pile captions are
+   expendable; actual battle/speed cards, score, count and protections are not. */
+body.mobile-layout.mobile-ultra .player-zone .progress{display:none}
+body.mobile-layout.mobile-ultra .piles-row{flex:0 0 auto;min-height:19px}
+body.mobile-layout.mobile-ultra .pile-label{display:none}
+body.mobile-layout.mobile-ultra .mini-card{height:19px;grid-template-columns:14px minmax(0,1fr);font-size:.48rem;line-height:1;padding:0 1px}
+body.mobile-layout.mobile-ultra .mini-card svg,body.mobile-layout.mobile-ultra .mini-card .art-ring{width:14px;height:14px}
+body.mobile-layout.mobile-ultra .mp-hand-count{line-height:1;font-size:.49rem}
+body.mobile-layout.mobile-ultra .player-zone .km-200{font-size:.43rem;line-height:1;margin-top:0}

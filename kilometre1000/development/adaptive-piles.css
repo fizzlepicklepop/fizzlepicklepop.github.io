@@ -1,0 +1,52 @@
+/* v2.9: fit full printed battle/speed cards into the space remaining after
+   hand sizing. Portrait artwork on roomy fields, compact side labels on phones.
+   The old dimensions remain the measurement baseline and ultra-short fallback. */
+body .player-zone .piles-row.piles-fit{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  flex:0 0 auto;height:var(--active-row-h);min-height:0;
+  align-items:stretch;overflow:hidden;
+}
+body .player-zone .piles-row.piles-fit .pile-slot{
+  display:flex;flex:initial;min-width:0;min-height:0;height:100%;
+  align-items:center;justify-content:center;gap:2px;overflow:hidden;
+}
+body .player-zone .piles-row.piles-fit .pile-label{
+  flex:0 0 auto;line-height:1.05;
+}
+body .player-zone .piles-row.piles-fit .mini-card{
+  display:flex;flex:0 0 auto;width:var(--active-card-w);height:var(--active-card-h);
+  min-height:0;max-height:none;max-width:100%;padding:2px;
+  border-width:2px;border-radius:clamp(5px,1vw,12px);
+  gap:1px;justify-content:center;align-items:center;line-height:1.05;
+  font-size:var(--active-font);text-align:center;box-shadow:none;
+}
+body .player-zone .piles-row.piles-fit .mini-card:not(.empty){
+  background:#fcfaf5;
+}
+body .player-zone .piles-row.piles-fit .mini-card:not(.empty)>div:first-child:not(.art-ring){display:none}
+body .player-zone .piles-row.piles-fit .mini-card .art-ring{
+  flex:1 1 0;width:100%;height:auto;min-height:0;min-width:0;
+  background:transparent;border:0;border-radius:0;padding:0;overflow:hidden;
+}
+body .player-zone .piles-row.piles-fit .mini-card .art-ring .card-face-svg{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;filter:none!important;
+}
+body .player-zone .piles-row.piles-fit .mini-card:not(.empty)>div:last-child{
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 var(--active-title-h);width:100%;min-width:0;
+  padding:1px 2px;border-radius:4px;color:white;background:var(--c,#34556b);
+  overflow-wrap:anywhere;font-weight:800;line-height:1.05;
+}
+body .player-zone .piles-row.piles-fit.piles-horizontal .mini-card:not(.empty){
+  flex-direction:row;gap:3px;
+}
+body .player-zone .piles-row.piles-fit.piles-horizontal .mini-card .art-ring{
+  flex:0 0 var(--active-art-w);width:var(--active-art-w);height:100%;
+}
+body .player-zone .piles-row.piles-fit.piles-horizontal .mini-card:not(.empty)>div:last-child{
+  flex:1 1 auto;width:auto;align-self:stretch;background:transparent;color:#182b36;
+  padding:0 1px;
+}
+body .player-zone .piles-row.piles-fit .mini-card.empty{
+  background:#10182799;border:1px dashed var(--border);color:var(--muted);
+}

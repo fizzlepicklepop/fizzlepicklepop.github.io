@@ -1,0 +1,204 @@
+/* Dedicated landscape-first touch layout; desktop board and dimensions remain intact. */
+.mobile-only{display:none!important}
+body.mobile-layout .mobile-only{display:inline-flex!important}
+body.mobile-layout{
+  --card-w:clamp(62px,11.1vw,116px);
+  --card-h:clamp(86px,28dvh,150px);
+  --pile-w:auto;
+  --pile-h:auto;
+}
+body.mobile-layout .app-shell{
+  grid-template-rows:40px minmax(0,1fr) auto;
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body.mobile-layout header{padding:0 6px;gap:6px;overflow-x:auto;scrollbar-width:none}
+body.mobile-layout header .logo{font-size:.98rem}
+body.mobile-layout .header-stats{gap:4px;margin-left:auto}
+body.mobile-layout .header-stats button{font-size:.7rem;padding:5px 8px;min-height:30px;box-shadow:none}
+body.mobile-layout .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(44px,14dvh,82px) minmax(0,1fr);gap:5px;padding:4px 6px 3px}
+body.mobile-layout .board-pane{border-radius:12px;border-width:2px;background:#16402d;padding:0}
+body.mobile-layout .board-svg{width:100%;height:100%}
+body.mobile-layout .side-pane{display:grid;grid-template-columns:94px minmax(0,1fr);gap:5px;overflow:visible}
+body.mobile-layout .top-strip{display:block;min-width:0;overflow:hidden}
+body.mobile-layout .deck-tray{height:100%;display:grid;grid-template-columns:1fr;align-content:center;justify-content:stretch;gap:5px;padding:5px;border-radius:10px}
+body.mobile-layout .tray-group{gap:4px;justify-content:flex-start}
+body.mobile-layout .tray-group:nth-child(2){flex-direction:row-reverse;justify-content:flex-end}
+body.mobile-layout .tray-group>div:not(.deck-stack):not(.discard-stack){min-width:0;text-align:left!important}
+body.mobile-layout .tray-group>div:not(.deck-stack):not(.discard-stack)>div:first-child{font-size:.58rem!important;line-height:1.05}
+body.mobile-layout .tray-group>div:not(.deck-stack):not(.discard-stack)>div:nth-child(2){font-size:.54rem!important;line-height:1.05}
+body.mobile-layout .deck-stack,body.mobile-layout .discard-stack{width:35px;height:43px;flex:0 0 35px;border-radius:6px;border-width:2px;padding:2px;font-size:.66rem;box-shadow:none}
+body.mobile-layout .deck-stack>div:first-child{font-size:.8rem!important}
+body.mobile-layout .discard-stack>div{font-size:.52rem!important}
+body.mobile-layout .turn-ring-card{display:none}
+body.mobile-layout .players-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch;grid-auto-rows:minmax(0,1fr);gap:5px;padding:0;overflow:visible}
+body.mobile-layout .players-grid.cols-2{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.mobile-layout .players-grid.cols-2:has(>.player-zone:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+body.mobile-layout .player-zone{padding:4px 5px;gap:3px;min-width:0;min-height:0;overflow:hidden;border-radius:10px;border-width:1.5px;border-left-width:3px}
+body.mobile-layout .player-head{font-size:.68rem;gap:4px;line-height:1.12;min-width:0}
+body.mobile-layout .player-head>span:first-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.mobile-layout .km-badge{font-size:clamp(1.12rem,2.6vw,1.85rem);flex-shrink:0;white-space:nowrap}
+body.mobile-layout .km-200{font-size:.53rem;margin-top:1px}
+body.mobile-layout .progress{height:4px}
+body.mobile-layout .mp-hand-count{font-size:.58rem;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.mobile-layout .piles-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:stretch;min-height:0}
+body.mobile-layout .pile-slot{gap:1px;min-width:0}
+body.mobile-layout .mini-card{width:100%;height:clamp(31px,11dvh,57px);padding:2px;border-radius:6px;border-width:2px;min-width:0;display:grid;grid-template-columns:25px minmax(0,1fr);gap:2px;align-items:center;text-align:left;font-size:.60rem;line-height:1.03;box-shadow:none}
+body.mobile-layout .mini-card.empty{display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;border-width:1px}
+body.mobile-layout .mini-card>div:first-child:not(.art-ring){display:none}
+body.mobile-layout .mini-card .art-ring{width:25px;height:25px;display:flex;align-items:center;justify-content:center;padding:0}
+body.mobile-layout .mini-card svg{width:25px;height:25px}
+body.mobile-layout .pile-label{font-size:.5rem;letter-spacing:0;line-height:1}
+body.mobile-layout .protections-row{min-height:0;gap:2px;flex-wrap:wrap;overflow:auto;scrollbar-width:none;align-content:flex-start}
+body.mobile-layout .prot-badge{font-size:.53rem;padding:2px 3px;border-radius:4px;line-height:1.05}
+body.mobile-layout .hand-dock{gap:1px;padding:3px 6px 5px}
+body.mobile-layout .action-bar{gap:5px;min-height:26px}
+body.mobile-layout .status-msg{font-size:.74rem;line-height:1.12;min-width:0}
+body.mobile-layout .btn-discard-mode{padding:4px 8px;min-height:28px;font-size:.68rem;box-shadow:none}
+body.mobile-layout .hand-cards{gap:5px;padding:4px 5px 1px;min-height:calc(var(--card-h) + 5px);align-items:center;justify-content:safe center;scrollbar-width:none}
+body.mobile-layout .hand-cards .card{rotate:0deg;translate:none;transform:none;padding:3px;border:3px solid var(--c);border-radius:8px}
+body.mobile-layout .hand-cards .card:hover{transform:none}
+body.mobile-layout .hand-cards .card.aimed{translate:0 -1px;outline:2px solid #ff4d4d;outline-offset:0}
+body.mobile-layout .card-top-row{padding:0 1px}
+body.mobile-layout .card .card-pip{font-size:.66rem}
+body.mobile-layout .card .card-pill{font-size:.44rem;letter-spacing:0}
+body.mobile-layout .card .card-art-ring{margin:2px 0;padding:1px;border-radius:5px}
+body.mobile-layout .card .card-banner{padding:3px 2px 2px;border-radius:4px}
+body.mobile-layout .card-title{font-size:.67rem;line-height:1}
+body.mobile-layout .card-sub,body.mobile-layout .card.hint .card-sub{font-size:.48rem;line-height:1.02}
+body.mobile-layout .card.hint{box-shadow:0 0 0 2px #ffd23f,0 0 7px #ffd23f}
+body.mobile-layout .turn-banner{font-size:2rem;top:40%}
+body.mobile-layout .modal-backdrop{padding:5px max(5px,env(safe-area-inset-right)) 5px max(5px,env(safe-area-inset-left))}
+body.mobile-layout .modal{max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain}
+body.mobile-layout .mp-modal{max-width:min(720px,95vw);width:100%;padding:12px;scrollbar-width:thin}
+body.mobile-layout .mp-modal .mp-fields{grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+body.mobile-layout .mp-modal .mp-section{margin-top:9px;padding-top:8px}
+body.mobile-layout .mp-modal .mp-list{max-height:140px}
+body.mobile-layout .mp-modal .mp-row{min-height:40px;padding:5px 7px}
+body.mobile-layout .mp-heading h2{font-size:1.3rem}
+body.mobile-layout .mp-modal .mp-pill{margin:5px 0;padding:6px 8px}
+body.mobile-layout .mp-check{padding:5px 8px;margin:5px 0}
+body.mobile-layout .mp-note{font-size:.72rem;margin:4px 0}
+body.mobile-layout .mp-modal button{min-height:31px}
+body.mobile-layout #setupModal .modal{padding:15px 22px;max-width:450px}
+body.mobile-layout #setupModal .modal h1{font-size:1.8rem;margin-bottom:0}
+body.mobile-layout #setupModal .form-group{margin-bottom:7px}
+body.mobile-layout #setupModal #startBtn,body.mobile-layout #setupModal #onlineBtn{padding:9px!important;font-size:.9rem!important;margin-top:4px}
+#rotateOverlay{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 35%,#352d67,#141238 80%);align-items:center;justify-content:center;text-align:center;padding:24px;color:#f8fafc}
+#rotateOverlay .rotate-card{max-width:320px;display:grid;justify-items:center;gap:15px}
+#rotateOverlay h2{font-family:Roboto,sans-serif;font-size:1.75rem;color:#ffd23f}
+#rotateOverlay p{color:#d8d9ea;line-height:1.4;font-size:.93rem}
+#rotateOverlay button{padding:11px 20px}
+@media (orientation:portrait){body.mobile-layout.landscape-required #rotateOverlay{display:flex}}
+#installGameBtn{margin-top:8px;width:100%;font-size:.8rem;background:#283b57;border-color:#6382aa}
+#pwaInstallInfo{display:none;margin:5px 0;font-size:.76rem;color:#d8d9ea;line-height:1.35}
+#pwaInstallInfo:not(:empty){display:block}
+body.mobile-layout #installGameBtn{margin-top:4px;padding:6px}
+@media (max-height:340px) and (orientation:landscape){
+  body.mobile-layout{--card-h:85px;--card-w:clamp(60px,10.5vw,100px)}
+  body.mobile-layout .workspace{grid-template-rows:39px minmax(0,1fr)}
+  body.mobile-layout .app-shell{grid-template-rows:34px minmax(0,1fr) auto}
+  body.mobile-layout .mini-card{height:29px;grid-template-columns:20px minmax(0,1fr);font-size:.53rem}
+  body.mobile-layout .mini-card svg,body.mobile-layout .mini-card .art-ring{width:20px;height:20px}
+  body.mobile-layout .player-zone{padding:3px;gap:2px}
+  body.mobile-layout .protections-row{max-height:20px;overflow:auto}
+}
+#installGameBtn.hidden{display:none!important}
+
+/* iOS/iPadOS: cover the entire web-app canvas with an opaque dark color.
+   The app fits the live visual viewport, including the device safe areas.
+   Do not allow a translucent compositor/backdrop layer over the header. */
+html{background-color:#141238;color-scheme:dark}
+body.mobile-layout{
+  position:fixed;inset:0;width:100%;
+  height:100%;height:100dvh;height:var(--mb-viewport-height,100dvh);
+  background:#141238;
+  overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body.mobile-layout .app-shell{
+  height:100%;background:#141238;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body.mobile-layout header,body.mobile-layout .hand-dock{
+  background:#141238;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+body.mobile-layout header{isolation:isolate}
+body.mobile-layout .modal-backdrop{
+  background:rgba(12,10,32,.97);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  padding-top:max(5px,env(safe-area-inset-top,0px));
+  padding-bottom:max(5px,env(safe-area-inset-bottom,0px));
+}
+body.mobile-layout .modal{
+  max-height:calc(var(--mb-viewport-height,100dvh) - 12px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
+body.mobile-layout .setup-rule{font-size:.7rem;margin:5px 0;padding:5px 8px}
+body.mobile-layout .setup-rule small{font-size:.63rem}
+@media (max-height:340px) and (orientation:landscape){
+  body.mobile-layout .km-badge{font-size:1.05rem}
+  body.mobile-layout .km-200{font-size:.48rem}
+}
+
+/* Tablets have room for comfortably readable controls and full-size card art;
+   keep the compact landscape track without stretching tiny phone controls. */
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
+  body.mobile-layout{--card-w:clamp(108px,12.05vw,165px);--card-h:clamp(152px,24dvh,215px)}
+  body.mobile-layout .app-shell{grid-template-rows:52px minmax(0,1fr) auto}
+  body.mobile-layout header{padding:0 14px}
+  body.mobile-layout header .logo{font-size:1.35rem}
+  body.mobile-layout .header-stats{gap:6px}
+  body.mobile-layout .header-stats button{font-size:.85rem;min-height:37px;padding:7px 12px}
+  body.mobile-layout .workspace{grid-template-rows:clamp(88px,13dvh,130px) minmax(0,1fr);gap:9px;padding:8px 10px 5px}
+  body.mobile-layout .side-pane{grid-template-columns:126px minmax(0,1fr);gap:8px}
+  body.mobile-layout .deck-tray{padding:8px;gap:12px}
+  body.mobile-layout .tray-group{gap:7px}
+  body.mobile-layout .deck-stack,body.mobile-layout .discard-stack{width:49px;height:65px;flex:0 0 49px;font-size:.9rem}
+  body.mobile-layout .tray-group>div:not(.deck-stack):not(.discard-stack)>div:first-child{font-size:.78rem!important}
+  body.mobile-layout .tray-group>div:not(.deck-stack):not(.discard-stack)>div:nth-child(2){font-size:.65rem!important}
+  body.mobile-layout .players-grid{gap:8px}
+  body.mobile-layout .player-zone{padding:10px 9px;gap:7px;border-radius:14px}
+  body.mobile-layout .player-head{font-size:.93rem;gap:6px}
+  body.mobile-layout .km-badge{font-size:clamp(1.8rem,2.6vw,2.05rem)}
+  body.mobile-layout .km-200{font-size:.7rem}
+  body.mobile-layout .progress{height:7px}
+  body.mobile-layout .mp-hand-count{font-size:.74rem}
+  body.mobile-layout .piles-row{gap:7px}
+  body.mobile-layout .mini-card{height:clamp(88px,13.5dvh,138px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center;text-align:center;gap:4px;padding:6px;font-size:.82rem;border-radius:10px}
+  body.mobile-layout .mini-card svg,body.mobile-layout .mini-card .art-ring{width:clamp(44px,5vw,64px);height:clamp(44px,5vw,64px)}
+  body.mobile-layout .pile-label{font-size:.69rem}
+  body.mobile-layout .prot-badge{font-size:.75rem;padding:4px 6px}
+  body.mobile-layout .hand-dock{padding:7px 10px 9px;gap:4px}
+  body.mobile-layout .status-msg{font-size:.92rem}
+  body.mobile-layout .btn-discard-mode{font-size:.85rem;padding:7px 11px;min-height:36px}
+  body.mobile-layout .hand-cards{gap:8px}
+  body.mobile-layout .card-title{font-size:.92rem}
+  body.mobile-layout .card-sub,body.mobile-layout .card.hint .card-sub{font-size:.65rem}
+  body.mobile-layout .card .card-pip{font-size:.88rem}
+  body.mobile-layout .card .card-pill{font-size:.6rem}
+  body.mobile-layout .turn-banner{font-size:2.3rem}
+}
+@media (max-height:500px) and (orientation:landscape){
+  body.mobile-layout .float{font-size:1.3rem;white-space:nowrap}
+}
+
+body.mobile-layout.your-turn .app-shell{background:#173c30}
+body.mobile-layout.your-turn header{background:#164534}
+body.mobile-layout.your-turn .hand-dock{background:#173e30}
+body.mobile-layout .turn-cue{font-size:.59rem;padding:5px 7px;letter-spacing:.015em}
+body.mobile-layout .advanced-entry{font-size:.7rem;padding:4px 7px}
+body.mobile-layout .mp-advanced{padding:8px;margin-top:7px}
+body.mobile-layout .mp-advanced textarea,body.mobile-layout #mpDirectPanel textarea{font-size:16px}
+body.mobile-layout .mp-advanced input:not([type=checkbox]){font-size:16px}
+@media (min-width:1000px) and (min-height:600px){
+  body.mobile-layout .turn-cue{font-size:.82rem;padding:6px 11px}
+}
+@media (max-width:700px) and (orientation:landscape){
+  body.mobile-layout .action-bar{gap:3px}
+  body.mobile-layout .status-msg{font-size:.66rem}
+}

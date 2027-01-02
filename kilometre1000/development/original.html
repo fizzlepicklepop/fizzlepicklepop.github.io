@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kilometre 1000</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #151c2e;
+      --panel-2: #1e2840;
+      --border: #2f3b5c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #facc15;
+      --red: #ef4444;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --card-w: clamp(106px, 10vw, 146px);
+      --card-h: clamp(148px, 19.5vh, 198px);
+      --pile-w: clamp(72px, 6.8vw, 96px);
+      --pile-h: clamp(98px, 12.2vh, 132px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1b2645 0%, var(--bg) 72%);
+      color: var(--text);
+      user-select: none;
+    }
+
+    /* Main App Shell: 100dvh zero-scroll grid */
+    .app-shell {
+      display: grid;
+      grid-template-rows: 54px 1fr auto;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      background: rgba(21, 28, 46, 0.96);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      gap: 10px;
+    }
+    .logo {
+      font-weight: 900;
+      font-size: 1.08rem;
+      letter-spacing: 0.03em;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .header-stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+
+    /* Larger, Easier-to-Press Buttons */
+    button {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #60a5fa;
+      background: #27324f;
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: none;
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn-speed.relaxed {
+      border-color: #38bdf8;
+      color: #bae6fd;
+      background: rgba(14, 116, 144, 0.3);
+    }
+    .btn-discard-mode {
+      background: #2a1820;
+      border-color: #991b1b;
+      color: #fca5a5;
+    }
+    .btn-discard-mode.active {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-color: #fecaca;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.5);
+    }
+
+    /* Middle 2-Column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.08fr 1.12fr;
+      gap: 10px;
+      padding: 8px 12px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Pane: Fully Visible Winding 40-Space Board */
+    .board-pane {
+      background: #14532d;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
+      min-height: 0;
+      padding: 4px;
+    }
+    .board-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .pawn-marker {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.75));
+    }
+
+    /* Right Pane: Deck/Discard + Circular Turn Order Ring + Player Zones */
+    .side-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .top-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+    .deck-tray {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 14px;
+    }
+    .tray-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .deck-stack {
+      width: 54px;
+      height: 74px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #2563eb, #1e3a8a);
+      border: 2px solid #93c5fd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .discard-stack {
+      width: 54px;
+      height: 74px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 2px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px;
+      overflow: hidden;
+    }
+    .discard-stack.has-card {
+      border-style: solid;
+      border-color: rgba(255,255,255,0.45);
+    }
+
+    /* Circular Turn Order Ring Widget */
+    .turn-ring-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+    }
+    .turn-ring-svg {
+      width: 106px;
+      height: 90px;
+      display: block;
+    }
+
+    .players-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .players-grid.cols-2 {
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+    }
+    .player-zone {
+      background: var(--panel);
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .player-zone.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.3);
+      background: linear-gradient(180deg, rgba(250,204,21,0.09), var(--panel));
+    }
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .km-badge {
+      color: var(--gold);
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+    .piles-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .pile-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .pile-label {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Redesigned Playing Card Aesthetic (shared between mini & full cards) */
+    .mini-card {
+      width: var(--pile-w);
+      height: var(--pile-h);
+      border-radius: 11px;
+      border: 2px solid rgba(255,255,255,0.35);
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 5px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.35);
+      line-height: 1.05;
+    }
+    .mini-card.empty {
+      border-style: dashed;
+      border-color: var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      justify-content: center;
+      box-shadow: none;
+    }
+    .mini-card .art-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(0,0,0,0.2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid rgba(255,255,255,0.25);
+    }
+    .mini-card svg { width: 38px; height: 38px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+
+    .protections-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-height: 22px;
+    }
+    .prot-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      color: #fde047;
+    }
+    .prot-badge.cf {
+      transform: rotate(-2deg);
+      background: rgba(249, 115, 22, 0.28);
+      border-color: #fb923c;
+    }
+
+    /* Bottom Hand Dock */
+    .hand-dock {
+      background: rgba(11, 16, 27, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+    }
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .status-msg {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hand-cards {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: calc(var(--card-h) + 12px);
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    /* Redesigned Beautiful Playing Cards */
+    .card {
+      width: var(--card-w);
+      height: var(--card-h);
+      flex-shrink: 0;
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      border: 2.5px solid rgba(255,255,255,0.45);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -10px 18px rgba(0,0,0,0.28);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s, opacity 0.2s, filter 0.2s;
+    }
+    /* Inner framed matte border */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.26);
+      pointer-events: none;
+    }
+    /* Subtle foil gloss sheen */
+    .card::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, transparent 40%, rgba(255,255,255,0.06) 62%, rgba(0,0,0,0.22) 100%);
+      pointer-events: none;
+    }
+    .card.playable:hover {
+      transform: translateY(-12px) scale(1.055);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(250,204,21,0.5), 0 18px 30px rgba(0,0,0,0.75);
+      z-index: 10;
+    }
+    .card.unplayable {
+      opacity: 0.56;
+      filter: grayscale(0.28);
+    }
+    .card.discard-hover:hover {
+      transform: translateY(-12px) scale(1.045);
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.58), 0 18px 30px rgba(0,0,0,0.75);
+      opacity: 1;
+      filter: none;
+      z-index: 10;
+    }
+
+    /* Rich Type Gradients */
+    .card.distance, .mini-card.distance {
+      background: linear-gradient(155deg, #3b82f6 0%, #1d4ed8 46%, #0f172a 100%);
+      border-color: #93c5fd;
+    }
+    .card.attack, .mini-card.attack {
+      background: linear-gradient(155deg, #ef4444 0%, #b91c1c 48%, #450a0a 100%);
+      border-color: #fca5a5;
+    }
+    .card.defense, .mini-card.defense {
+      background: linear-gradient(155deg, #22c55e 0%, #15803d 48%, #052e16 100%);
+      border-color: #86efac;
+    }
+    .card.safety, .mini-card.safety {
+      background: linear-gradient(155deg, #fef08a 0%, #eab308 48%, #78350f 100%);
+      border-color: #fef9c3;
+      color: #0f172a;
+    }
+
+    .card-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      z-index: 1;
+    }
+    .card-pill {
+      font-size: 0.56rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.32);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .card.safety .card-pill {
+      background: rgba(120,53,15,0.2);
+      color: #422006;
+      border-color: rgba(120,53,15,0.35);
+    }
+    .card-pip {
+      font-size: 0.72rem;
+      font-weight: 900;
+      opacity: 0.95;
+    }
+
+    .card-art-ring {
+      width: 68%;
+      aspect-ratio: 1;
+      max-height: 52%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.32), rgba(0,0,0,0.22) 72%);
+      border: 2px solid rgba(255,255,255,0.32);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.35), 0 4px 10px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px;
+      z-index: 1;
+    }
+    .card-art-ring svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45));
+    }
+
+    .card-banner {
+      width: calc(100% - 4px);
+      background: rgba(0,0,0,0.34);
+      border-radius: 9px;
+      padding: 4px 4px 3px;
+      border: 1px solid rgba(255,255,255,0.16);
+      z-index: 1;
+      text-align: center;
+    }
+    .card.safety .card-banner {
+      background: rgba(255,255,255,0.45);
+      border-color: rgba(120,53,15,0.25);
+    }
+    .card-title { font-size: clamp(0.76rem, 0.95vw, 0.92rem); font-weight: 900; line-height: 1.05; }
+    .card-sub { font-size: 0.57rem; font-weight: 700; opacity: 0.9; margin-top: 1px; }
+
+    /* Log Popover */
+    .log-popover {
+      position: fixed;
+      top: 60px;
+      right: 14px;
+      width: min(92vw, 360px);
+      max-height: 280px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      z-index: 60;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-popover.open { display: flex; }
+    .log-inner {
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(6, 9, 16, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 28px;
+      width: min(92vw, 450px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+      text-align: center;
+    }
+    .modal h1 {
+      font-size: 1.85rem;
+      background: linear-gradient(90deg, #facc15, #f97316, #ef4444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .modal p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .form-group { text-align: left; margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    select {
+      width: 100%;
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 11px 14px;
+      font-size: 0.95rem;
+    }
+
+    /* Effects & Slower Flying Card Animations */
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 3px); }
+      40% { transform: translate(7px, -3px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 2px); }
+    }
+    .shake { animation: shake 0.42s ease; }
+
+    .flying-card {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.82s ease;
+    }
+    .cf-banner {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 2rem;
+      padding: 16px 36px;
+      border-radius: 16px;
+      border: 4px solid #fff;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+    .cf-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 40% 1fr; }
+      .players-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+  
+/* ===== Polish layer ===== */
+:root{--bg:#141238;--panel:#221f52;--panel-2:#302c6e;--border:#4a45a0;--muted:#b9b6ea;--gold:#ffd23f}
+html,body{font-family:'Nunito','Segoe UI',system-ui,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#3b2f8f,#141238 70%)}
+.logo,.modal h1,.modal h2,.card-title,.km-badge,.cf-banner,.turn-banner{font-family:'Lilita One','Nunito',sans-serif;font-weight:400;letter-spacing:.02em}
+.logo{font-size:1.35rem;text-shadow:0 3px 0 #b4370f}
+header,.hand-dock{background:rgba(20,18,56,.9)}
+button{border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.board-pane{border:3px solid #6d66d6;border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.player-zone,.deck-tray,.turn-ring-card{border-radius:18px}
+.player-zone.active-turn{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 28px rgba(255,210,63,.65)}}
+.progress{height:9px;flex-shrink:0;border-radius:9px;background:#12102f;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#38e1c6,#ffd23f,#ff6b4a);transition:width .8s cubic-bezier(.22,1,.36,1)}
+.mini-card.slam{animation:slam .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slam{from{transform:scale(1.7) rotate(-12deg);opacity:0}}
+.deck-stack{box-shadow:3px -3px 0 #1e3a8a,6px -6px 0 #172b66}
+.hand-cards{justify-content:safe center;padding:22px 8px 8px;perspective:900px;min-height:calc(var(--card-h) + 32px)}
+.hand-cards .card{rotate:calc(var(--i)*2.4deg);translate:0 calc(var(--i)*var(--i)*2.5px);transition:transform .18s ease,box-shadow .2s,opacity .2s,filter .2s,rotate .2s,translate .2s}
+.hand-cards .card:hover{rotate:0deg;translate:0 0}
+.hand-cards .card.playable:hover,.hand-cards .card.discard-hover:hover{transform:translateY(-14px) scale(1.09) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.hand-cards .card::after{background:radial-gradient(circle at var(--mx,30%) var(--my,10%),rgba(255,255,255,.42),transparent 55%)}
+.card.safety::before{animation:shine 2s ease-in-out infinite}
+@keyframes shine{50%{border-color:#fff;box-shadow:inset 0 0 14px #fff}}
+.card.deal{animation:deal .6s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes deal{from{transform:translate(-40vw,-55vh) rotateY(180deg) scale(.4);opacity:0}}
+.card.hint{border-color:#fff;box-shadow:0 0 0 4px var(--gold),0 0 30px var(--gold)}
+.card.hint .card-sub{color:#ffd23f;font-weight:900;font-size:.68rem}
+.card.safety.hint .card-sub{color:#5b2100}
+.card.nope{animation:shake .4s}
+.flying-card{transition:none;margin:0;rotate:0deg;translate:none}
+.modal{border-radius:28px;animation:pop .4s cubic-bezier(.2,1.4,.4,1);max-height:92dvh;overflow:auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.float,.turn-banner{position:fixed;pointer-events:none;z-index:96;font-family:'Lilita One',sans-serif}
+.float{font-size:2.2rem;color:#ffd23f;text-shadow:0 3px 0 #000}
+.turn-banner{left:50%;top:38%;translate:-50% 0;font-size:3rem;white-space:nowrap;text-shadow:0 5px 0 #b4370f}
+.confetti{position:fixed;top:-14px;width:10px;height:16px;z-index:110;pointer-events:none}
+.rules{text-align:left;display:grid;gap:9px;margin:12px 0 18px;line-height:1.4}
+@media(max-width:600px){.logo{font-size:.9rem}header{overflow-x:auto}.hand-cards .card{rotate:0deg;translate:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.player-zone.target{cursor:crosshair;border-color:#ff4d4d;animation:aim .8s ease-in-out infinite}
+@keyframes aim{50%{box-shadow:0 0 30px #ff4d4d;transform:scale(1.02)}}
+.player-zone.dimmed{opacity:.35}
+.pawn-marker.target{cursor:crosshair}
+.pawn-marker.target circle{stroke:#ff3b30;stroke-width:7;animation:ring .7s ease-in-out infinite alternate}
+@keyframes ring{to{stroke:#fff;stroke-width:3}}
+.hand-cards .card.aimed{translate:0 -18px;rotate:0deg;box-shadow:0 0 0 4px #ff4d4d,0 0 30px #ff4d4d}
+
+/* ===== Classic road-card design ===== */
+.player-zone.target,.pawn-marker.target{cursor:pointer}
+@keyframes aim{50%{box-shadow:0 0 0 3px #ff4d4d,inset 0 0 26px rgba(255,77,77,.6)}}
+.players-grid{overflow-x:hidden;scrollbar-width:none;padding:3px}
+.players-grid::-webkit-scrollbar{display:none}
+.card.distance,.mini-card.distance{--c:#1f5fa8}
+.card.attack,.mini-card.attack{--c:#c4202f}
+.card.defense,.mini-card.defense{--c:#1d8a4a}
+.card.safety,.mini-card.safety{--c:#6a3d9a}
+.card.distance,.card.attack,.card.defense,.card.safety,.mini-card.distance,.mini-card.attack,.mini-card.defense,.mini-card.safety{
+  background:#fbf3dc;color:#2a2118;border:5px solid var(--c);box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 0 0 2px #fbf3dc,inset 0 0 0 3.5px var(--c)}
+.card{border-radius:13px;padding:6px 5px 5px}
+.card::before{display:none}
+.card.safety::before{display:block;inset:0;border:0;border-radius:8px;animation:shine 2s ease-in-out infinite}
+.card .card-top-row{color:var(--c)}
+.card .card-pill{background:none;border:0;color:var(--c);padding:0;font-size:.55rem}
+.card-pip{font-family:'Lilita One',sans-serif;font-size:.85rem}
+.card .card-art-ring{width:100%;flex:1;min-height:0;max-height:none;aspect-ratio:auto;margin:3px 0;padding:2px;border:0;border-radius:8px;box-shadow:none;
+  background:repeating-conic-gradient(from 0deg at 50% 60%,color-mix(in srgb,var(--c) 16%,#fbf3dc) 0 10deg,#fbf3dc 10deg 20deg)}
+.card .card-banner{width:100%;background:var(--c);border:0;border-radius:6px;color:#fff}
+.card-art-ring svg,.mini-card svg{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.mini-card .art-ring{background:none;border:0}
+.mini-card svg{width:52px;height:52px}
+.deck-stack{background:repeating-linear-gradient(45deg,#c4202f 0 7px,#a51826 7px 14px);border:4px solid #fbf3dc;color:#fff}
+.discard-stack.has-card{color:#2a2118}
+</style>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Setup Modal -->
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal">
+      <h1>Kilometre 1000</h1>
+      <p class="sub">Be first to drive exactly 1,000 km</p>
+      <div class="form-group">
+        <label>Mode &amp; Player Count</label>
+        <select id="modeSelect">
+          <option value="2">2 Players (1v1 Duel)</option>
+          <option value="3">3 Players (Free-for-All)</option>
+          <option value="4">4 Players (Free-for-All)</option>
+          <option value="4t">4 Players (2v2 Teams)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Car</label>
+        <select id="charSelect">
+          <option value="0">🚗 Ruby car</option>
+          <option value="1">🚙 Emerald car</option>
+          <option value="2">🚘 Rose car</option>
+          <option value="3">🚚 Tangerine car</option>
+          <option value="4">🚐 Violet car</option>
+          <option value="5">🚕 Gold car</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:14px;font-size:1.05rem;" id="startBtn">Start Race</button>
+    </div>
+  </div>
+
+  <!-- Target Picker Modal -->
+  <div class="modal-backdrop hidden" id="targetModal">
+    <div class="modal">
+      <h2 style="margin-bottom:12px;">Choose Attack Target</h2>
+      <div id="targetButtons" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <button style="margin-top:14px;width:100%;padding:12px;" id="cancelTargetBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="helpModal"><div class="modal"><h2>How to play</h2><div class="rules">
+<div>🟢 Play a <b>Green Light</b> to start driving.</div>
+<div>🔵 Play <b>distance</b> cards to reach exactly <b>1,000 km</b>. You can use 200 km only twice.</div>
+<div>🔴 Use <b>attacks</b> to stop rivals. Green defense cards fix them, then you need a Green Light again.</div>
+<div>🎯 After picking an attack, click a glowing rival or their kart.</div>
+<div>⚖️ Fair deal: safeties are spread through the deck, and if you stay stuck, help rises to the top. Same for CPUs.</div>
+<div>⭐ <b>Safeties</b> protect you for the whole race and give an extra turn.</div>
+<div>⌨️ Keys <b>1–7</b> play a card, <b>D</b> switches discard mode. The glowing card is the suggested move.</div>
+</div><button class="btn-primary" id="closeHelp" style="width:100%;padding:12px">Got it</button></div></div>
+<div class="modal-backdrop hidden" id="winModal"><div class="modal"><h1 id="winTitle"></h1><p class="sub" id="winSub"></p><button class="btn-primary" id="againBtn" style="width:100%;padding:14px">Race again</button></div></div>
+
+  <!-- Coup-Fourre Banner -->
+  <div class="cf-banner" id="cfBanner">COUP-FOURRE!</div>
+
+  <!-- Collapsible Log Popover -->
+  <div class="log-popover" id="logPopover">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:0.86rem;">
+      <span>Race Log</span>
+      <button id="closeLogBtn" style="padding:4px 10px;font-size:0.78rem;">✕</button>
+    </div>
+    <div class="log-inner" id="logBox"></div>
+  </div>
+
+  <!-- Main 100dvh App Shell -->
+  <div class="app-shell">
+    <header>
+      <div class="logo">🏁 Kilometre 1000</div>
+      <div class="header-stats">
+        <button id="paceBtn" class="btn-speed" title="Toggle a more relaxed turn pace">🐢 Pace: Normal</button>
+        <button id="helpBtn">❓ How to play</button>
+        <button id="logToggleBtn">📜 Log</button>
+        <button id="muteBtn">SFX: ON</button>
+        <button id="newGameBtn">New Game</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left: Fully Visible Winding 40-Space Board (preserveAspectRatio="xMidYMid meet") -->
+      <div class="board-pane" id="boardPane">
+        <svg class="board-svg" id="boardSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <!-- Right: Deck/Discard + Circular Turn Order Ring + Larger Player Zones -->
+      <div class="side-pane">
+        <div class="top-strip">
+          <div class="deck-tray">
+            <div class="tray-group">
+              <div class="deck-stack" id="deckStack">
+                <div style="font-size:1.1rem;">🂠</div>
+                <div id="deckCount">106</div>
+              </div>
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;">Draw Deck</div>
+                <div style="font-size:0.68rem;color:var(--muted);">Sabot</div>
+              </div>
+            </div>
+
+            <div class="tray-group">
+              <div style="text-align:right;">
+                <div style="font-size:0.8rem;font-weight:800;">Discard Pile</div>
+                <div style="font-size:0.68rem;color:var(--muted);" id="discardCount">0 cards</div>
+              </div>
+              <div class="discard-stack" id="discardStack">Empty</div>
+            </div>
+          </div>
+
+          <div class="turn-ring-card" title="Circular Turn Order">
+            <svg class="turn-ring-svg" id="turnRingSvg" viewBox="0 0 112 96"></svg>
+          </div>
+        </div>
+
+        <div class="players-grid" id="playersGrid"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Hand Dock -->
+    <div class="hand-dock">
+      <div class="action-bar">
+        <div class="status-msg" id="statusMsg">Click Start Race to begin.</div>
+        <button class="btn-discard-mode" id="discardModeBtn" disabled>🗑️ Discard Mode: OFF</button>
+      </div>
+      <div class="hand-cards" id="handCards"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       WEB AUDIO ARCADE SFX
+       ===================================================================== */
+    let audioCtx = null;
+    let sfxEnabled = true;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type = 'triangle', dur = 0.12, gainVal = 0.12, delay = 0) {
+      if (!sfxEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    const SFX = {
+      hover: () => playTone(540, 'sine', 0.035, 0.03),
+      draw: () => { playTone(300, 'triangle', 0.06, 0.07); playTone(420, 'triangle', 0.07, 0.07, 0.04); },
+      snap: () => playTone(180, 'square', 0.04, 0.06),
+      discard: () => playTone(170, 'sawtooth', 0.08, 0.05),
+      denied: () => playTone(130, 'sawtooth', 0.09, 0.07),
+      distance: (km) => {
+        const base = km >= 200 ? 520 : km >= 100 ? 440 : 370;
+        playTone(base, 'triangle', 0.11, 0.11, 0);
+        playTone(base * 1.25, 'triangle', 0.13, 0.11, 0.07);
+        if (km >= 100) playTone(base * 1.5, 'triangle', 0.16, 0.11, 0.14);
+      },
+      attack: () => {
+        playTone(220, 'sawtooth', 0.16, 0.12, 0);
+        playTone(145, 'sawtooth', 0.22, 0.13, 0.09);
+      },
+      defense: () => {
+        playTone(440, 'sine', 0.09, 0.1, 0);
+        playTone(660, 'sine', 0.14, 0.1, 0.07);
+      },
+      safety: () => {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 'triangle', 0.16, 0.11, i * 0.055));
+      },
+      coupFourre: () => {
+        [440, 554, 659, 880, 1108].forEach((f, i) => playTone(f, 'sawtooth', 0.22, 0.1, i * 0.045));
+      },
+      win: () => {
+        [523, 659, 784, 659, 1046].forEach((f, i) => playTone(f, 'square', 0.2, 0.09, i * 0.095));
+      }
+    };
+
+    /* =====================================================================
+       CHARACTERS, BOARD COORDINATES (41 spaces: 0 = START .. 40 = 1000)
+       ===================================================================== */
+    const CHARACTERS = [
+      { name: 'Ruby', emoji: '🚗', color: '#d7263d' },
+      { name: 'Emerald', emoji: '🚙', color: '#1b9e5a' },
+      { name: 'Rose', emoji: '🚘', color: '#e0609a' },
+      { name: 'Tangerine', emoji: '🚚', color: '#f07818' },
+      { name: 'Violet', emoji: '🚐', color: '#7b52c7' },
+      { name: 'Gold', emoji: '🚕', color: '#d9a400' }
+    ];
+
+    const TRACK_POINTS = [
+      [430, 495], [320, 495], [220, 490], [140, 465], [88, 415],   // 0..100
+      [68, 345],  [68, 265],  [72, 185],  [105, 115], [168, 70],   // 125..225
+      [250, 62],  [322, 95],  [338, 165], [280, 215], [208, 252],  // 250..350
+      [212, 325], [288, 355], [365, 325], [422, 265], [468, 195],  // 375..475
+      [535, 130], [625, 92],  [725, 95],  [820, 118], [900, 165],  // 500..600
+      [925, 225], [860, 258], [768, 252], [680, 240], [595, 252],  // 625..725
+      [532, 302], [552, 368], [635, 378], [728, 362], [818, 355],  // 750..850
+      [900, 382], [918, 442], [855, 488], [760, 496], [655, 495],  // 875..975
+      [540, 495]                                                    // 1000
+    ];
+
+    function buildBoardSVG() {
+      const svg = document.getElementById('boardSvg');
+      const d = TRACK_POINTS.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
+
+      let spacesMarkup = '';
+      TRACK_POINTS.forEach((p, idx) => {
+        const km = idx * 25;
+        const isStart = idx === 0;
+        const isFinish = idx === 40;
+        const fill = isStart ? '#eab308' : isFinish ? '#111827' : '#1f2937';
+        const stroke = isStart ? '#fff' : isFinish ? '#facc15' : '#94a3b8';
+        const label = isStart ? 'GO' : isFinish ? '1000' : km;
+        spacesMarkup += `
+          <g>
+            <circle cx="${p[0]}" cy="${p[1]}" r="${isStart || isFinish ? 27 : 19}" fill="${fill}" stroke="${stroke}" stroke-width="${isStart || isFinish ? 3.5 : 2}"/>
+            <text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" font-size="${isFinish ? 11 : 10}" font-weight="900" fill="${isStart ? '#0f172a' : '#f8fafc'}">${label}</text>
+          </g>`;
+      });
+
+      svg.innerHTML = `
+        <defs>
+          <pattern id="grassChecker" width="60" height="60" patternUnits="userSpaceOnUse">
+            <rect width="60" height="60" fill="#16a34a"/>
+            <rect width="30" height="30" fill="#15803d"/>
+            <rect x="30" y="30" width="30" height="30" fill="#15803d"/>
+          </pattern>
+        </defs>
+        <rect width="1000" height="560" fill="url(#grassChecker)"/>
+        <path d="${d}" fill="none" stroke="#ef4444" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${d}" fill="none" stroke="#ffffff" stroke-width="58" stroke-dasharray="16 16" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${d}" fill="none" stroke="#1f2937" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${d}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="8 10"/>
+        ${spacesMarkup}
+        <g id="pawnsLayer"></g>
+      `;
+    }
+
+    function updateBoardPawns() {
+      const layer = document.getElementById('pawnsLayer');
+      if (!layer || !G) return;
+      const bySpace = {};
+      G.boards.forEach(b => {
+        const idx = Math.min(40, Math.round(b.km / 25));
+        (bySpace[idx] = bySpace[idx] || []).push(b);
+      });
+
+      let html = '';
+      Object.entries(bySpace).forEach(([idx, list]) => {
+        const [bx, by] = TRACK_POINTS[idx];
+        list.forEach((b, k) => {
+          const ox = (k - (list.length - 1) / 2) * 18;
+          const oy = list.length > 1 ? (k % 2 === 0 ? -12 : 6) : -6;
+          html += `
+            <g class="pawn-marker" style="transform: translate(${bx + ox}px, ${by + oy}px)">
+              <circle r="16" fill="${b.char.color}" stroke="#ffffff" stroke-width="2.5"/>
+              <text y="5" text-anchor="middle" font-size="14">${b.char.emoji}</text>
+            </g>`;
+        });
+      });
+      layer.innerHTML = html;
+    }
+
+    /* =====================================================================
+       CARDS & SVG ICONS
+       ===================================================================== */
+    const MATCH = {
+      redLight: { defense: 'greenLight', safety: 'rightOfWay' },
+      speedLimit: { defense: 'endLimit', safety: 'rightOfWay' },
+      outOfGas: { defense: 'gas', safety: 'gasTank' },
+      flatTire: { defense: 'spareTire', safety: 'punctureProof' },
+      accident: { defense: 'repair', safety: 'flyingAce' }
+    };
+
+    function cardPip(c) {
+      if (c.type === 'distance') return `${c.value}`;
+      if (c.type === 'attack') return '!';
+      if (c.type === 'defense') return '✓';
+      return '★';
+    }
+
+    function cardSVG(key) {
+      const icons = {
+        dist: `<svg viewBox="0 0 64 64"><path d="M12 48 L24 16 L40 16 L52 48 Z" fill="#f8fafc"/><path d="M32 18 v28" stroke="#1e293b" stroke-width="4" stroke-dasharray="6 4"/></svg>`,
+        redLight: `<svg viewBox="0 0 64 64"><rect x="20" y="6" width="24" height="52" rx="8" fill="#1e293b" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="20" r="7" fill="#ef4444"/><circle cx="32" cy="34" r="5" fill="#475569"/><circle cx="32" cy="48" r="5" fill="#475569"/></svg>`,
+        greenLight: `<svg viewBox="0 0 64 64"><rect x="20" y="6" width="24" height="52" rx="8" fill="#1e293b" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="18" r="5" fill="#475569"/><circle cx="32" cy="32" r="5" fill="#475569"/><circle cx="32" cy="46" r="7" fill="#22c55e"/></svg>`,
+        speedLimit: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#fff" stroke="#ef4444" stroke-width="7"/><text x="32" y="40" font-size="22" font-weight="900" text-anchor="middle" fill="#111">50</text></svg>`,
+        endLimit: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#fff" stroke="#22c55e" stroke-width="7"/><path d="M16 48 L48 16" stroke="#111" stroke-width="6"/></svg>`,
+        outOfGas: `<svg viewBox="0 0 64 64"><rect x="16" y="18" width="28" height="34" rx="5" fill="#ef4444" stroke="#fff" stroke-width="2.5"/><path d="M44 26 L52 20 L52 44" fill="none" stroke="#fff" stroke-width="4"/></svg>`,
+        gas: `<svg viewBox="0 0 64 64"><rect x="16" y="18" width="28" height="34" rx="5" fill="#22c55e" stroke="#fff" stroke-width="2.5"/><path d="M24 34 h12 M30 28 v12" stroke="#fff" stroke-width="4"/></svg>`,
+        flatTire: `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#111" stroke="#fff" stroke-width="3"/><path d="M12 46 Q32 58 52 46" fill="#ef4444"/></svg>`,
+        spareTire: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#1e293b" stroke="#4ade80" stroke-width="6"/><circle cx="32" cy="32" r="8" fill="#e2e8f0"/></svg>`,
+        accident: `<svg viewBox="0 0 64 64"><polygon points="32,4 40,22 60,18 46,34 58,52 38,44 32,60 26,44 6,52 18,34 4,18 24,22" fill="#facc15" stroke="#ef4444" stroke-width="3"/></svg>`,
+        repair: `<svg viewBox="0 0 64 64"><path d="M16 48 L42 22 L48 16 L52 20 L46 26 L20 52 Z" fill="#e2e8f0"/><circle cx="46" cy="18" r="9" fill="none" stroke="#4ade80" stroke-width="4"/></svg>`,
+        rightOfWay: `<svg viewBox="0 0 64 64"><polygon points="32,6 39,24 58,24 43,36 48,54 32,43 16,54 21,36 6,24 25,24" fill="#fff" stroke="#713f12" stroke-width="3"/></svg>`,
+        gasTank: `<svg viewBox="0 0 64 64"><path d="M32 6 L54 16 V32 C54 46 32 58 32 58 C32 58 10 46 10 32 V16 Z" fill="#fef08a" stroke="#713f12" stroke-width="3"/></svg>`,
+        punctureProof: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fef08a" stroke="#713f12" stroke-width="4"/><circle cx="32" cy="32" r="10" fill="#713f12"/></svg>`,
+        flyingAce: `<svg viewBox="0 0 64 64"><path d="M8 38 Q32 8 56 38 Q32 54 8 38 Z" fill="#fff" stroke="#713f12" stroke-width="3"/></svg>`
+      };
+      return icons[key] || icons.dist;
+    }
+
+    function buildDeck() {
+      const deck = [];
+      let id = 1;
+      const add = (type, key, title, sub, count, value = 0) => {
+        for (let i = 0; i < count; i++) deck.push({ id: id++, type, key, title, sub, value });
+      };
+      add('distance', 'd25', '25 km', '1 space', 10, 25);
+      add('distance', 'd50', '50 km', '2 spaces', 10, 50);
+      add('distance', 'd75', '75 km', '3 spaces', 10, 75);
+      add('distance', 'd100', '100 km', '4 spaces', 12, 100);
+      add('distance', 'd200', '200 km', '8 spaces (max 2)', 4, 200);
+      add('attack', 'redLight', 'Red Light', 'Stop opponent', 5);
+      add('attack', 'speedLimit', 'Speed Limit', 'Max 50 km', 4);
+      add('attack', 'outOfGas', 'Out of Gas', 'Gas needed', 3);
+      add('attack', 'flatTire', 'Flat Tire', 'Spare needed', 3);
+      add('attack', 'accident', 'Accident', 'Repair needed', 3);
+      add('defense', 'greenLight', 'Green Light', 'Start / Resume', 14);
+      add('defense', 'endLimit', 'End Limit', 'Remove 50 cap', 6);
+      add('defense', 'gas', 'Gas', 'Fix Out of Gas', 6);
+      add('defense', 'spareTire', 'Spare Tire', 'Fix Flat Tire', 6);
+      add('defense', 'repair', 'Repair', 'Fix Accident', 6);
+      add('safety', 'rightOfWay', 'Right of Way', 'No Red/Speed', 1);
+      add('safety', 'gasTank', 'Gas Tank', 'Block Gas', 1);
+      add('safety', 'punctureProof', 'Puncture-Proof', 'Block Flat', 1);
+      add('safety', 'flyingAce', 'Flying Ace', 'Block Accident', 1);
+
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    /* =====================================================================
+       GAME STATE & RULES ENGINE
+       ===================================================================== */
+    let G = null;
+    let relaxedPace = false; // Toggle for slower, more relaxed human playing speed
+
+    function createBoard(name, charIdx, teamId) {
+      return {
+        name,
+        char: CHARACTERS[charIdx % CHARACTERS.length],
+        teamId,
+        km: 0,
+        count200: 0,
+        battle: null,
+        speed: null,
+        safeties: []
+      };
+    }
+
+    function initGame() {
+      const modeVal = document.getElementById('modeSelect').value;
+      const isTeams = modeVal === '4t';
+      const playerCount = isTeams ? 4 : parseInt(modeVal, 10);
+      const userChar = parseInt(document.getElementById('charSelect').value, 10);
+
+      const deck = buildDeck();
+      const boards = [];
+      const players = [];
+
+      if (isTeams) {
+        boards.push(createBoard('Team A (You+CPU)', userChar, 0));
+        boards.push(createBoard('Team B (CPUs)', (userChar + 1) % 6, 1));
+      } else {
+        for (let i = 0; i < playerCount; i++) {
+          boards.push(createBoard(i === 0 ? 'You' : `CPU ${i}`, (userChar + i) % 6, i));
+        }
+      }
+
+      for (let i = 0; i < playerCount; i++) {
+        const teamId = isTeams ? (i % 2) : i;
+        players.push({
+          id: i,
+          isHuman: i === 0,
+          name: i === 0 ? 'You' : `CPU ${i}`,
+          board: isTeams ? boards[teamId] : boards[i],
+          hand: deck.splice(0, 6)
+        });
+      }
+
+      G = {
+        isTeams,
+        deck,
+        discard: [],
+        boards,
+        players,
+        turn: 0,
+        discardMode: false,
+        gameOver: false,
+        busy: false
+      };
+
+      document.getElementById('logBox').innerHTML = '';
+      log(`Race started (${isTeams ? '2v2 Teams' : playerCount + 'P FFA'})! Exact 1,000 km wins.`);
+      renderAll();
+      startTurn();
+    }
+
+    function log(msg) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.textContent = msg;
+      box.prepend(div);
+    }
+
+    function hasSafety(board, safetyKey) {
+      return board.safeties.some(s => s.key === safetyKey);
+    }
+
+    function canDrive(board) {
+      if (hasSafety(board, 'rightOfWay')) {
+        return !(board.battle && board.battle.type === 'attack');
+      }
+      return board.battle && board.battle.key === 'greenLight';
+    }
+
+    function isSpeedLimited(board) {
+      if (hasSafety(board, 'rightOfWay')) return false;
+      return board.speed && board.speed.key === 'speedLimit';
+    }
+
+    function canPlayCard(player, card, targetBoard = null) {
+      const b = player.board;
+      if (card.type === 'safety') return true;
+      if (card.type === 'distance') {
+        if (!canDrive(b)) return false;
+        if (card.value === 200 && b.count200 >= 2) return false;
+        if (isSpeedLimited(b) && card.value > 50) return false;
+        if (b.km + card.value > 1000) return false;
+        return true;
+      }
+      if (card.type === 'defense') {
+        if (card.key === 'greenLight') {
+          if (hasSafety(b, 'rightOfWay')) return false;
+          if (!b.battle) return true;
+          if (b.battle.key === 'redLight') return true;
+          if (b.battle.type === 'defense' && b.battle.key !== 'greenLight') return true;
+          return false;
+        }
+        if (card.key === 'endLimit') return b.speed && b.speed.key === 'speedLimit';
+        const matchAttack = Object.keys(MATCH).find(k => MATCH[k].defense === card.key);
+        return b.battle && b.battle.key === matchAttack;
+      }
+      if (card.type === 'attack') {
+        if (!targetBoard) return getValidAttackTargets(player, card).length > 0;
+        if (targetBoard.teamId === b.teamId) return false;
+        if (hasSafety(targetBoard, MATCH[card.key].safety)) return false;
+        if (card.key === 'speedLimit') return !(targetBoard.speed && targetBoard.speed.key === 'speedLimit');
+        return canDrive(targetBoard);
+      }
+      return false;
+    }
+
+    function getValidAttackTargets(player, card) {
+      return G.boards.filter(tb => canPlayCard(player, card, tb));
+    }
+
+    function animateFly(card, fromEl, toEl) {
+      if (!fromEl || !toEl) return;
+      const r1 = fromEl.getBoundingClientRect();
+      const r2 = toEl.getBoundingClientRect();
+      const ghost = document.createElement('div');
+      ghost.className = `card ${card.type} flying-card`;
+      ghost.style.left = `${r1.left}px`;
+      ghost.style.top = `${r1.top}px`;
+      ghost.style.width = `${Math.max(r1.width, 64)}px`;
+      ghost.style.height = `${Math.max(r1.height, 90)}px`;
+      ghost.innerHTML = `<div class="card-title" style="margin:auto;font-size:0.75rem;">${card.title}</div>`;
+      document.body.appendChild(ghost);
+      requestAnimationFrame(() => {
+        ghost.style.transform = `translate(${r2.left - r1.left}px, ${r2.top - r1.top}px) scale(0.58)`;
+        ghost.style.opacity = '0.18';
+      });
+      setTimeout(() => ghost.remove(), 860);
+    }
+
+    function showCFBanner() {
+      const el = document.getElementById('cfBanner');
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1200);
+    }
+
+    function startTurn() {
+      if (G.gameOver) return;
+      const p = G.players[G.turn];
+      G.discardMode = false;
+      if (G.deck.length > 0) {
+        p.hand.push(G.deck.pop());
+        SFX.draw();
+      }
+      if (!p.hand.length) { later(() => endTurn(false), 200); return; }
+      if (p.isHuman) G.busy = false;
+      renderAll();
+
+      if (p.isHuman) {
+        const hasPlayable = p.hand.some(c => canPlayCard(p, c));
+        if (!hasPlayable) {
+          G.discardMode = true;
+          setStatus('No playable cards — click any card to Discard it.');
+          renderAll();
+        } else {
+          setStatus('Your turn — click a card to play it immediately (or toggle Discard Mode).');
+        }
+      } else {
+        G.busy = true;
+        setStatus(`${p.name} is thinking…`);
+        const thinkMs = relaxedPace ? 1750 : 1100;
+        later(() => cpuTakeTurn(p), thinkMs);
+      }
+    }
+
+    function endTurn(extraTurn = false) {
+      G.busy = false;
+      G.discardMode = false;
+      if (checkEndGame()) return;
+      if (!extraTurn) G.turn = (G.turn + 1) % G.players.length;
+      renderAll();
+      startTurn();
+    }
+
+    function checkEndGame() {
+      const winner = G.boards.find(b => b.km === 1000);
+      if (winner) {
+        G.gameOver = true;
+        SFX.win();
+        setStatus(`🏆 ${winner.name} wins at 1,000 km!`);
+        log(`🏆 GAME OVER: ${winner.name} reached 1,000 km!`);
+        renderAll();
+        return true;
+      }
+      if (G.deck.length === 0) {
+        const anyPlayable = G.players.some(p => p.hand.some(c => canPlayCard(p, c)));
+        if (!anyPlayable) {
+          G.gameOver = true;
+          const sorted = [...G.boards].sort((a, b) => b.km - a.km);
+          SFX.win();
+          setStatus(`Deck empty! ${sorted[0].name} wins at ${sorted[0].km} km!`);
+          log(`🏆 Deck empty! ${sorted[0].name} wins closest to 1,000 km (${sorted[0].km} km).`);
+          renderAll();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function executePlay(player, cardIdx, targetBoard = null) {
+      const card = player.hand[cardIdx];
+      const b = player.board;
+      const fromEl = player.isHuman
+        ? document.querySelector(`[data-cid="${card.id}"]`)
+        : document.querySelector(`[data-board="${G.boards.indexOf(b)}"]`);
+      const toEl = document.querySelector(`[data-board="${G.boards.indexOf(targetBoard || b)}"]`);
+
+      animateFly(card, fromEl, toEl);
+      player.hand.splice(cardIdx, 1);
+
+      const postDelay = relaxedPace ? 650 : 280;
+
+      if (card.type === 'distance') {
+        b.km += card.value;
+        if (card.value === 200) b.count200++;
+        SFX.distance(card.value);
+        log(`${player.name} played ${card.title} (${b.km}/1000 km).`);
+        G.busy = true;
+        renderAll();
+        later(() => endTurn(false), postDelay + card.value / 25 * 170);
+        return;
+      }
+      if (card.type === 'defense') {
+        if (card.key === 'endLimit') b.speed = card;
+        else b.battle = card;
+        SFX.defense();
+        log(`${player.name} played ${card.title}.`);
+        G.busy = true;
+        renderAll();
+        later(() => endTurn(false), postDelay);
+        return;
+      }
+      if (card.type === 'safety') {
+        b.safeties.push({ key: card.key, title: card.title, coupFourre: false });
+        if (b.battle && MATCH[b.battle.key]?.safety === card.key) b.battle = null;
+        if (b.speed && MATCH[b.speed.key]?.safety === card.key) b.speed = null;
+        SFX.safety();
+        log(`${player.name} played ${card.title} (+EXTRA TURN).`);
+        G.busy = true;
+        renderAll();
+        later(() => endTurn(true), postDelay);
+        return;
+      }
+      if (card.type === 'attack') {
+        const m = MATCH[card.key];
+        const defender = G.players.find(
+          pl => pl.board === targetBoard && pl.hand.some(c => c.key === m.safety)
+        );
+        if (defender) {
+          const cfIdx = defender.hand.findIndex(c => c.key === m.safety);
+          const cfCard = defender.hand.splice(cfIdx, 1)[0];
+          targetBoard.safeties.push({ key: cfCard.key, title: cfCard.title, coupFourre: true });
+          G.discard.push(card);
+          if (G.deck.length > 0) defender.hand.push(G.deck.pop());
+          SFX.coupFourre();
+          showCFBanner();
+          log(`⚡ COUP-FOURRE! ${defender.name} blocked ${player.name}'s ${card.title}!`);
+          G.turn = defender.id;
+          G.busy = true;
+          renderAll();
+          later(() => startTurn(), relaxedPace ? 1400 : 1000);
+          return;
+        }
+        if (card.key === 'speedLimit') targetBoard.speed = card;
+        else targetBoard.battle = card;
+        SFX.attack();
+        if (toEl) {
+          toEl.classList.remove('shake');
+          void toEl.offsetWidth;
+          toEl.classList.add('shake');
+        }
+        log(`${player.name} hit ${targetBoard.name} with ${card.title}!`);
+        G.busy = true;
+        renderAll();
+        later(() => endTurn(false), postDelay);
+      }
+    }
+
+    function executeDiscard(player, cardIdx) {
+      const card = player.hand[cardIdx];
+      const fromEl = player.isHuman
+        ? document.querySelector(`[data-cid="${card.id}"]`)
+        : document.querySelector(`[data-board="${G.boards.indexOf(player.board)}"]`);
+      animateFly(card, fromEl, document.getElementById('discardStack'));
+      player.hand.splice(cardIdx, 1);
+      G.discard.push(card);
+      SFX.discard();
+      log(`${player.name} discarded ${card.title}.`);
+      G.busy = true;
+      renderAll();
+      later(() => endTurn(false), relaxedPace ? 600 : 250);
+    }
+
+    /* =====================================================================
+       BALANCED, FUN CPU AI
+       ===================================================================== */
+    function pickSmartDiscard(cpu) {
+      const b = cpu.board;
+      const scored = cpu.hand.map((c, idx) => {
+        let keepScore = 50;
+        if (c.type === 'safety') keepScore = 100;
+        else if (c.type === 'distance') {
+          if (c.value === 200 && b.count200 >= 2) keepScore = 1;
+          else if (b.km + c.value > 1000) keepScore = 2;
+          else keepScore = 40 + c.value / 10;
+        } else if (c.type === 'defense') {
+          if (c.key === 'greenLight') {
+            keepScore = hasSafety(b, 'rightOfWay') ? 1 : 70;
+          } else {
+            const matchAtk = Object.keys(MATCH).find(k => MATCH[k].defense === c.key);
+            keepScore = hasSafety(b, MATCH[matchAtk].safety) ? 1 : 55;
+          }
+        } else if (c.type === 'attack') {
+          const valid = getValidAttackTargets(cpu, c);
+          keepScore = valid.length === 0 ? 15 : 48;
+        }
+        return { idx, keepScore };
+      });
+      scored.sort((a, b) => a.keepScore - b.keepScore);
+      return scored[0].idx;
+    }
+
+    function cpuTakeTurn(cpu) {
+      const b = cpu.board;
+      const legal = cpu.hand
+        .map((c, idx) => ({ card: c, idx }))
+        .filter(item => canPlayCard(cpu, item.card));
+
+      if (legal.length === 0) {
+        executeDiscard(cpu, pickSmartDiscard(cpu));
+        return;
+      }
+
+      const def = legal.find(x => x.card.type === 'defense');
+      if (def) { executePlay(cpu, def.idx); return; }
+
+      const urgentSafety = legal.find(x =>
+        x.card.type === 'safety' &&
+        ((b.battle && MATCH[b.battle.key]?.safety === x.card.key) ||
+         (b.speed && MATCH[b.speed.key]?.safety === x.card.key))
+      );
+      if (urgentSafety) { executePlay(cpu, urgentSafety.idx); return; }
+
+      const attacks = legal.filter(x => x.card.type === 'attack');
+      const dists = legal.filter(x => x.card.type === 'distance').sort((a, b) => b.card.value - a.card.value);
+
+      if (attacks.length > 0) {
+        const atk = attacks[0];
+        const targets = getValidAttackTargets(cpu, atk.card).sort((a, b) => b.km - a.km);
+        const leader = targets[0];
+        const leaderIsFarAhead = leader && leader.km - b.km >= 150;
+        const shouldAttack = leader && leader.km >= 100 && (leaderIsFarAhead || Math.random() < 0.55 || dists.length === 0);
+        if (shouldAttack) {
+          executePlay(cpu, atk.idx, leader);
+          return;
+        }
+      }
+
+      if (dists.length > 0) {
+        executePlay(cpu, dists[0].idx);
+        return;
+      }
+
+      const safeties = legal.filter(x => x.card.type === 'safety');
+      if (safeties.length > 0 && (!canDrive(b) || Math.random() < 0.45)) {
+        executePlay(cpu, safeties[0].idx);
+        return;
+      }
+
+      if (attacks.length > 0) {
+        executePlay(cpu, attacks[0].idx, getValidAttackTargets(cpu, attacks[0].card)[0]);
+        return;
+      }
+      executeDiscard(cpu, pickSmartDiscard(cpu));
+    }
+
+    /* =====================================================================
+       RENDERING
+       ===================================================================== */
+    function setStatus(txt) {
+      document.getElementById('statusMsg').textContent = txt;
+    }
+
+    function renderTurnRing() {
+      const svg = document.getElementById('turnRingSvg');
+      if (!G || !svg) return;
+      const n = G.players.length;
+      const cx = 56, cy = 48, r = 30;
+
+      let markup = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#94a3b8">TURN</text>
+        <text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="8" font-weight="800" fill="#facc15">↻</text>
+      `;
+
+      G.players.forEach((p, idx) => {
+        const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        const isActive = idx === G.turn;
+        const stroke = isActive ? '#facc15' : '#475569';
+        const sw = isActive ? 3 : 1.5;
+        const rad = isActive ? 14 : 11;
+        markup += `
+          <g>
+            ${isActive ? `<circle cx="${x}" cy="${y}" r="17" fill="rgba(250,204,21,0.22)"/>` : ''}
+            <circle cx="${x}" cy="${y}" r="${rad}" fill="${p.board.char.color}" stroke="${stroke}" stroke-width="${sw}"/>
+            <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${isActive ? 12 : 10}">${p.board.char.emoji}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = markup;
+    }
+
+    function renderAll() {
+      if (!G) return;
+      document.getElementById('deckCount').textContent = G.deck.length;
+      document.getElementById('discardCount').textContent = `${G.discard.length} cards`;
+
+      renderTurnRing();
+
+      const ds = document.getElementById('discardStack');
+      if (G.discard.length > 0) {
+        const top = G.discard[G.discard.length - 1];
+        ds.className = `discard-stack has-card ${top.type}`;
+        ds.innerHTML = `<div style="font-size:0.62rem;">${top.title}</div>`;
+      } else {
+        ds.className = 'discard-stack';
+        ds.textContent = 'Empty';
+      }
+
+      // Player/Team Status Cards
+      const grid = document.getElementById('playersGrid');
+      grid.className = G.boards.length >= 3 ? 'players-grid cols-2' : 'players-grid';
+      grid.innerHTML = G.boards.map((b, bi) => {
+        const isCurrent = G.players[G.turn]?.board === b;
+        const battleHTML = b.battle
+          ? `<div class="mini-card ${b.battle.type}"><div style="font-size:0.52rem;opacity:0.85;text-transform:uppercase;">${b.battle.type}</div><div class="art-ring">${cardSVG(b.battle.key)}</div><div>${b.battle.title}</div></div>`
+          : `<div class="mini-card empty">Empty</div>`;
+        const speedHTML = b.speed
+          ? `<div class="mini-card ${b.speed.type}"><div style="font-size:0.52rem;opacity:0.85;text-transform:uppercase;">${b.speed.type}</div><div class="art-ring">${cardSVG(b.speed.key)}</div><div>${b.speed.title}</div></div>`
+          : `<div class="mini-card empty">No Limit</div>`;
+        const protHTML = b.safeties.map(s => `<span class="prot-badge ${s.coupFourre ? 'cf' : ''}">${s.coupFourre ? '⚡ ' : '★ '}${s.title}</span>`).join('');
+        return `
+          <div class="player-zone ${isCurrent ? 'active-turn' : ''}" data-board="${bi}">
+            <div class="player-head">
+              <span>${b.char.emoji} ${b.name} ${isCurrent ? '◀' : ''}</span>
+              <span class="km-badge">${b.km} km${b.count200 ? ` · 200×${b.count200}` : ''}</span>
+            </div>
+            <div class="piles-row">
+              <div class="pile-slot">${battleHTML}<div class="pile-label">Battle</div></div>
+              <div class="pile-slot">${speedHTML}<div class="pile-label">Speed</div></div>
+            </div>
+            <div class="protections-row">${protHTML}</div>
+          </div>`;
+      }).join('');
+
+      updateBoardPawns();
+
+      // Human Hand (Redesigned Cards)
+      const human = G.players[0];
+      const handEl = document.getElementById('handCards');
+      const isHumanTurn = G.turn === 0 && !G.busy && !G.gameOver;
+
+      const dBtn = document.getElementById('discardModeBtn');
+      dBtn.disabled = !isHumanTurn;
+      dBtn.classList.toggle('active', G.discardMode);
+      dBtn.textContent = G.discardMode ? '🗑️ Discard Mode: ON (Click Card)' : '🗑️ Discard Mode: OFF';
+
+      handEl.innerHTML = human.hand.map(c => {
+        const playable = isHumanTurn && canPlayCard(human, c);
+        const cls = G.discardMode
+          ? `card ${c.type} discard-hover`
+          : `card ${c.type} ${playable ? 'playable' : 'unplayable'}`;
+        return `
+          <div class="${cls}" data-cid="${c.id}">
+            <div class="card-top-row">
+              <span class="card-pill">${c.type}</span>
+              <span class="card-pip">${cardPip(c)}</span>
+            </div>
+            <div class="card-art-ring">${cardSVG(c.key)}</div>
+            <div class="card-banner">
+              <div class="card-title">${c.title}</div>
+              <div class="card-sub">${G.discardMode ? 'Click to discard' : (playable ? c.sub : 'Not playable')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      handEl.querySelectorAll('.card').forEach(el => {
+        el.addEventListener('mouseenter', () => SFX.hover());
+        el.addEventListener('click', () => {
+          if (!isHumanTurn) return;
+          const cid = parseInt(el.dataset.cid, 10);
+          const idx = human.hand.findIndex(c => c.id === cid);
+          if (idx === -1) return;
+
+          if (G.discardMode) {
+            executeDiscard(human, idx);
+            return;
+          }
+
+          const card = human.hand[idx];
+          if (!canPlayCard(human, card)) {
+            SFX.denied();
+            setStatus(`Can't play ${card.title} right now — toggle Discard Mode to discard it.`);
+            return;
+          }
+
+          if (card.type === 'attack') {
+            const targets = getValidAttackTargets(human, card);
+            if (targets.length === 1) {
+              executePlay(human, idx, targets[0]);
+            } else {
+              const modal = document.getElementById('targetModal');
+              const box = document.getElementById('targetButtons');
+              box.innerHTML = '';
+              targets.forEach(tb => {
+                const btn = document.createElement('button');
+                btn.style.padding = '12px';
+                btn.style.fontSize = '0.95rem';
+                btn.textContent = `${tb.char.emoji} ${tb.name} (${tb.km} km)`;
+                btn.onclick = () => { modal.classList.add('hidden'); executePlay(human, idx, tb); };
+                box.appendChild(btn);
+              });
+              modal.classList.remove('hidden');
+            }
+          } else {
+            executePlay(human, idx);
+          }
+        });
+      });
+    }
+
+    /* =====================================================================
+       UI EVENT BINDINGS
+       ===================================================================== */
+    buildBoardSVG();
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      ensureAudio();
+      document.getElementById('setupModal').classList.add('hidden');
+      initGame();
+    });
+
+    document.getElementById('newGameBtn').addEventListener('click', () => {
+      document.getElementById('setupModal').classList.remove('hidden');
+    });
+
+    document.getElementById('paceBtn').addEventListener('click', e => {
+      relaxedPace = !relaxedPace;
+      e.target.textContent = relaxedPace ? '🐢 Pace: Relaxed' : '⚡ Pace: Normal';
+      e.target.classList.toggle('relaxed', relaxedPace);
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', e => {
+      sfxEnabled = !sfxEnabled;
+      e.target.textContent = `SFX: ${sfxEnabled ? 'ON' : 'OFF'}`;
+    });
+
+    document.getElementById('logToggleBtn').addEventListener('click', () => {
+      document.getElementById('logPopover').classList.toggle('open');
+    });
+    document.getElementById('closeLogBtn').addEventListener('click', () => {
+      document.getElementById('logPopover').classList.remove('open');
+    });
+
+    document.getElementById('discardModeBtn').addEventListener('click', () => {
+      if (!G || G.turn !== 0 || G.busy || G.gameOver) return;
+      G.discardMode = !G.discardMode;
+      SFX.snap();
+      setStatus(G.discardMode ? 'Discard Mode ON — click any card in your hand to discard it.' : 'Your turn — click a card to play it immediately.');
+      renderAll();
+    });
+
+    document.getElementById('cancelTargetBtn').addEventListener('click', () => {
+      document.getElementById('targetModal').classList.add('hidden');
+    });
+
+/* ===== Polish layer: animation and ease of play ===== */
+let timers=[];
+function later(fn,ms){timers.push(setTimeout(fn,ms));}
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seen=new Set(),prevKm=[],prevPiles=[],lastTurn=null,won=false,pawns=[];
+
+const baseInit=initGame;
+initGame=function(){
+  timers.forEach(clearTimeout);timers=[];seen=new Set();prevKm=[];prevPiles=[];lastTurn=null;won=false;
+  pawns.forEach(p=>p.remove());pawns=[];$('winModal').classList.add('hidden');baseInit();
+};
+
+// Pawns persist so they can actually drive along the track
+updateBoardPawns=function(){
+  const layer=$('pawnsLayer');
+  G.boards.forEach((b,i)=>{
+    let g=pawns[i];
+    if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','pawn-marker');
+      g.innerHTML=`<circle r="17" fill="${b.char.color}" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" font-size="15">${b.char.emoji}</text>`;
+      layer.appendChild(g);pawns[i]=g;}
+    const idx=Math.round(b.km/25),mates=G.boards.filter(o=>o.km===b.km),k=mates.indexOf(b);
+    const [x,y]=TRACK_POINTS[idx];
+    g.style.transition='transform .9s cubic-bezier(.3,1.3,.5,1)';
+    g.style.transform=`translate(${x+(k-(mates.length-1)/2)*20}px,${y-8}px)`;
+  });
+};
+
+// A real card arcs across the table
+animateFly=function(card,from,to){
+  if(!from||!to||calm)return;
+  const a=from.getBoundingClientRect(),z=to.getBoundingClientRect();
+  const el=document.createElement('div');
+  el.className=`card ${card.type} flying-card`;
+  el.innerHTML=`<span class="card-pill">${card.type}</span><div class="card-art-ring">${cardSVG(card.key)}</div><div class="card-banner"><div class="card-title">${card.title}</div></div>`;
+  const w=el.style;w.width='120px';w.height='165px';
+  w.left=a.left+a.width/2-60+'px';w.top=a.top+a.height/2-82+'px';
+  document.body.appendChild(el);
+  const dx=z.left+z.width/2-a.left-a.width/2,dy=z.top+z.height/2-a.top-a.height/2;
+  el.animate([{transform:'none'},{transform:`translate(${dx/2}px,${dy/2-90}px) scale(1.25) rotate(8deg)`,offset:.5},
+    {transform:`translate(${dx}px,${dy}px) scale(.55) rotate(360deg)`,opacity:.4}],{duration:650,easing:'ease-in-out'}).onfinish=()=>el.remove();
+};
+
+function floatText(text,el){
+  if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');
+  d.className='float';d.textContent=text;d.style.left=r.left+r.width/3+'px';d.style.top=r.top+20+'px';
+  document.body.appendChild(d);
+  d.animate([{transform:'scale(.5)'},{transform:'translateY(-30px) scale(1.2)',offset:.3},{transform:'translateY(-80px)',opacity:0}],1200).onfinish=()=>d.remove();
+}
+function confetti(){
+  if(calm)return;
+  for(let i=0;i<140;i++){const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';c.style.background=`hsl(${Math.random()*360} 95% 60%)`;document.body.appendChild(c);
+    c.animate([{transform:'none'},{transform:`translate(${Math.random()*200-100}px,110vh) rotate(${Math.random()*1200}deg)`}],
+      {duration:1800+Math.random()*1800,delay:Math.random()*600,fill:'forwards'}).onfinish=()=>c.remove();}
+}
+
+function bestMove(p){
+  const b=p.board,ok=p.hand.filter(c=>canPlayCard(p,c));
+  const fix=ok.find(c=>c.type==='defense');if(fix)return fix;
+  const dist=ok.filter(c=>c.type==='distance').sort((x,y)=>y.value-x.value)[0];
+  const atk=ok.find(c=>c.type==='attack'&&getValidAttackTargets(p,c).some(t=>t.km>=b.km+150));
+  return atk||dist||ok.find(c=>c.type==='attack')||ok[0];
+}
+function whyNot(p,c){
+  const b=p.board;
+  if(c.type==='distance'){
+    if(!canDrive(b))return b.battle&&b.battle.type==='attack'?'Fix your hazard first':'Need a Green Light';
+    if(b.km+c.value>1000)return 'Goes past 1,000';
+    if(c.value===200&&b.count200>=2)return '200 limit reached';
+    return 'Speed limited to 50';
+  }
+  return c.type==='attack'?'No rival to hit':'Not needed now';
+}
+
+const baseRender=renderAll;
+renderAll=function(){
+  baseRender();
+  if(!G)return;
+  const me=G.players[0],myTurn=G.turn===0&&!G.busy&&!G.gameOver;
+  const best=myTurn&&!G.discardMode?bestMove(me):null;
+  const cards=[...$('handCards').children];
+  cards.forEach((el,i)=>{
+    const id=+el.dataset.cid,c=me.hand.find(x=>x.id===id),sub=el.querySelector('.card-sub');
+    el.style.setProperty('--i',i-(cards.length-1)/2);el.tabIndex=0;
+    if(!seen.has(id)){el.classList.add('deal');el.style.animationDelay=(seen.size<6?i*.09:0)+'s';seen.add(id);}
+    if(myTurn&&!G.discardMode&&!canPlayCard(me,c)){sub.textContent=whyNot(me,c);el.addEventListener('click',()=>{el.classList.remove('deal','nope');void el.offsetWidth;el.classList.add('nope');});}
+    if(best&&best.id===id){el.classList.add('hint');sub.textContent='★ Best move';}
+    el.addEventListener('keydown',e=>{if(e.key==='Enter')el.click();});
+    el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%');
+      el.style.setProperty('--ry',(x-.5)*22+'deg');el.style.setProperty('--rx',(.5-y)*18+'deg');});
+  });
+  document.querySelectorAll('.player-zone').forEach((z,i)=>{
+    const b=G.boards[i];
+    z.querySelector('.player-head').insertAdjacentHTML('afterend',`<div class="progress"><i style="width:${(prevKm[i]||0)/10}%"></i></div>`);
+    const bar=z.querySelector('.progress i');bar.offsetWidth;bar.style.width=b.km/10+'%';
+    if(b.km>(prevKm[i]||0))floatText(`+${b.km-(prevKm[i]||0)} km`,z);
+    prevKm[i]=b.km;
+    const piles=[b.battle,b.speed],old=prevPiles[i]||[];
+    z.querySelectorAll('.mini-card').forEach((m,k)=>{if(piles[k]&&piles[k]!==old[k]){m.classList.add('slam');
+      if(piles[k].type==='attack')z.classList.add('shake');}});
+    prevPiles[i]=piles;
+  });
+  if(!G.gameOver&&G.turn===0&&lastTurn!==0){
+    const d=document.createElement('div');d.className='turn-banner';d.textContent='Your turn!';document.body.appendChild(d);
+    d.animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.1)',offset:.25},{opacity:1,transform:'none',offset:.75},{opacity:0,transform:'translateY(-40px)'}],1000).onfinish=()=>d.remove();
+  }
+  lastTurn=G.turn;
+  if(G.gameOver&&!won){
+    won=true;const w=[...G.boards].sort((a,b)=>b.km-a.km)[0],mine=w===me.board;
+    $('winTitle').textContent=mine?'🏆 You win!':`🏁 ${w.name} wins`;
+    $('winSub').textContent=`${w.km} km. You drove ${me.board.km} km.`;
+    later(()=>{$('winModal').classList.remove('hidden');if(mine)confetti();},900);
+  }
+};
+
+$('helpBtn').onclick=()=>$('helpModal').classList.remove('hidden');
+$('closeHelp').onclick=()=>$('helpModal').classList.add('hidden');
+$('againBtn').onclick=()=>{$('winModal').classList.add('hidden');initGame();};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.modal-backdrop:not(.hidden)'))return;
+  if(e.key>='1'&&e.key<='9')$('handCards').children[e.key-1]?.click();
+  if(e.key.toLowerCase()==='d')$('discardModeBtn').click();
+});
+
+/* ===== Fair deal: stratified shuffle + bad-luck protection ===== */
+const rawDeck=buildDeck;
+buildDeck=function(){
+  const all=rawDeck(),safe=all.filter(c=>c.type==='safety'),pool=all.filter(c=>c.type!=='safety');
+  const take=test=>pool.splice(pool.findIndex(test),1)[0];
+  const hands=[];
+  for(let p=0;p<parseInt($('modeSelect').value,10);p++){
+    const short=c=>c.type==='distance'&&c.value<=100;
+    hands.push(take(c=>c.key==='greenLight'),take(short),take(short),take(c=>c.type==='attack'),
+      take(c=>c.type==='defense'&&c.key!=='greenLight'),take(c=>c.value!==200));
+  }
+  // spread each card type evenly so nothing arrives in a clump
+  const groups={};pool.forEach(c=>(groups[c.type]=groups[c.type]||[]).push(c));
+  const draw=Object.values(groups).flatMap(g=>g.map((c,i)=>[(i+Math.random())/g.length,c])).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  // one safety in each quarter of the draw pile
+  const quarter=draw.length/4;
+  safe.forEach((c,q)=>draw.splice(Math.floor((q+.3+Math.random()*.6)*quarter)+q,0,c));
+  return hands.concat(draw.reverse());
+};
+function helpStuck(p){
+  const b=p.board;
+  if(p.hand.some(c=>c.type==='distance'&&canPlayCard(p,c))){p.stuck=0;return;}
+  let want=null;
+  if(b.battle&&b.battle.type==='attack')want=c=>c.key===MATCH[b.battle.key].defense;
+  else if(!canDrive(b))want=c=>c.key==='greenLight';
+  else want=c=>c.type==='distance'&&canPlayCard(p,c);
+  if(p.hand.some(want))return;
+  p.stuck=(p.stuck||0)+1;
+  if(p.stuck<3)return;
+  const i=G.deck.findIndex(want);
+  if(i>-1){G.deck.push(...G.deck.splice(i,1));p.stuck=0;}
+}
+const baseStart=startTurn;
+startTurn=function(){if(!G.gameOver)helpStuck(G.players[G.turn]);baseStart();};
+
+/* ===== Karts drive along the road ===== */
+const SVGNS='http://www.w3.org/2000/svg';
+function place(g,x,y){g.style.transform=`translate(${x}px,${y}px)`;}
+function puff(x,y,color){
+  const c=document.createElementNS(SVGNS,'circle');
+  c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',9);c.setAttribute('fill',color);c.style.pointerEvents='none';
+  $('pawnsLayer').prepend(c);
+  c.animate([{opacity:.9},{opacity:0}],600).onfinish=()=>c.remove();
+}
+updateBoardPawns=function(){
+  G.boards.forEach((b,i)=>{
+    let g=pawns[i];
+    if(!g){g=document.createElementNS(SVGNS,'g');g.setAttribute('class','pawn-marker');g.dataset.hit=i;
+      g.innerHTML=`<circle r="17" fill="${b.char.color}" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" font-size="15">${b.char.emoji}</text>`;
+      g.style.transition='none';g.at=g.goal=0;$('pawnsLayer').appendChild(g);pawns[i]=g;}
+    const goal=Math.round(b.km/25),mates=G.boards.filter(o=>o.km===b.km);
+    const rest=()=>{const [x,y]=TRACK_POINTS[g.goal];place(g,x+(mates.indexOf(b)-(mates.length-1)/2)*20,y-8);};
+    if(goal===g.goal){if(g.at===g.goal)rest();return;}
+    g.goal=goal;cancelAnimationFrame(g.raf);
+    if(calm){g.at=goal;rest();return;}
+    const from=g.at,t0=performance.now(),ms=Math.abs(goal-from)*170;let last=Math.floor(from);
+    $('pawnsLayer').appendChild(g);
+    const step=now=>{
+      const t=Math.max(0,Math.min(1,(now-t0)/ms));g.at=from+(goal-from)*t;
+      const n=Math.floor(g.at),f=g.at-n,a=TRACK_POINTS[n],z=TRACK_POINTS[Math.min(40,n+1)];
+      const x=a[0]+(z[0]-a[0])*f,y=a[1]+(z[1]-a[1])*f;
+      place(g,x,y-8-Math.sin(f*Math.PI)*22);
+      if(n!==last){last=n;puff(x,y,b.char.color);playTone(420+n*10,'square',.04,.03);}
+      if(t<1)g.raf=requestAnimationFrame(step);else{g.at=goal;rest();}
+    };
+    g.raf=requestAnimationFrame(step);
+  });
+};
+
+/* ===== Click a rival to attack ===== */
+let aiming=null;
+const readyInit=initGame;
+initGame=function(){aiming=null;readyInit();};
+const plainRender=renderAll;
+renderAll=function(){
+  plainRender();
+  if(!G)return;
+  const me=G.players[0];
+  if(G.turn!==0||G.discardMode||G.gameOver)aiming=null;
+  const card=aiming&&me.hand.find(c=>c.id===aiming);
+  const mark=(el,i)=>{
+    const ok=!!card&&canPlayCard(me,card,G.boards[i]);
+    el.classList.toggle('target',ok);
+    return ok;
+  };
+  document.querySelectorAll('.player-zone').forEach((z,i)=>{
+    const ok=mark(z,i);z.classList.toggle('dimmed',!!card&&!ok);if(ok)z.tabIndex=0;
+  });
+  pawns.forEach(mark);
+  if(card)$('handCards').querySelector(`[data-cid="${card.id}"]`)?.classList.add('aimed');
+};
+function fire(i){
+  if(!aiming||G.busy)return;
+  const me=G.players[0],idx=me.hand.findIndex(c=>c.id===aiming);
+  if(idx<0||!canPlayCard(me,me.hand[idx],G.boards[i]))return;
+  aiming=null;executePlay(me,idx,G.boards[i]);
+}
+$('handCards').addEventListener('click',e=>{
+  const el=e.target.closest('.card');if(!el||!G)return;
+  const me=G.players[0],c=me.hand.find(x=>x.id===+el.dataset.cid),was=aiming;aiming=null;
+  if(G.turn!==0||G.busy||G.gameOver||G.discardMode||c.type!=='attack'||!canPlayCard(me,c)){if(was)renderAll();return;}
+  e.stopPropagation();
+  if(was===c.id){setStatus('Attack cancelled. Pick a card.');}
+  else{aiming=c.id;SFX.snap();setStatus(`${c.title}: click a glowing rival or their kart. Esc cancels.`);}
+  renderAll();
+},true);
+$('playersGrid').addEventListener('click',e=>{const z=e.target.closest('[data-board]');if(z)fire(+z.dataset.board);});
+$('playersGrid').addEventListener('keydown',e=>{const z=e.target.closest('[data-board]');if(z&&e.key==='Enter')fire(+z.dataset.board);});
+$('boardSvg').addEventListener('click',e=>{const g=e.target.closest('[data-hit]');if(g)fire(+g.dataset.hit);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aiming){aiming=null;setStatus('Attack cancelled. Pick a card.');renderAll();}});
+
+/* ===== Impact bursts ===== */
+function burst(el,icon){
+  if(!el||calm)return;
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<12;i++){
+    const d=document.createElement('div'),a=i*Math.PI/6;d.className='float';d.textContent=icon;
+    d.style.left=r.left+r.width/2-14+'px';d.style.top=r.top+r.height/2-20+'px';d.style.fontSize='1.6rem';
+    document.body.appendChild(d);
+    d.animate([{transform:'scale(.3)'},{transform:`translate(${Math.cos(a)*110}px,${Math.sin(a)*90}px) rotate(180deg)`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>d.remove();
+  }
+}
+const basePlay=executePlay;
+executePlay=function(player,idx,target=null){
+  const card=player.hand[idx],own=G.boards.indexOf(player.board),hit=target?G.boards.indexOf(target):own;
+  const count=target?target.safeties.length:0;
+  basePlay(player,idx,target);
+  if(card.type!=='attack'&&card.type!=='safety')return;
+  const icon=card.type==='safety'?'⭐':target.safeties.length>count?'🛡️':'💥';
+  later(()=>burst(document.querySelector(`[data-board="${hit}"]`),icon),550);
+};
+
+/* ===== Original vintage road-sign artwork ===== */
+(function(){
+const K='#2a2118',R='#c4202f',G='#1d8a4a',Y='#f4b400',W='#fff',B='#1f5fa8';
+const P=(d,f='none',st=K,w=2.5)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const C=(x,y,r,f,st=K,w=2.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${st}" stroke-width="${w}"/>`;
+const T=(t,y,z,f=K)=>`<text x="32" y="${y}" font-family="'Lilita One',sans-serif" font-size="${z}" text-anchor="middle" fill="${f}">${t}</text>`;
+const milestone=(n,cap)=>P('M14 56V26Q14 6 32 6T50 26V56Z','#f1ead6')+P('M14 26Q14 6 32 6T50 26Z',cap)+T(n,44,n>99?19:23)+T('KM',54,9)+P('M6 58H58',0,G,5);
+const light=on=>P('M29 48h6v14h-6z',K)+P('M21 5h22v45H21z',K)+[R,Y,G].map((c,i)=>C(32,13+i*14,6,i===on?c:'#5a5148',W,1.5)).join('');
+const pump=c=>P('M14 58V10h26v48z',c)+P('M19 15h16v14H19z',W)+P('M40 26l9 5v18q0 6 5 4V22l-8-9')+P('M9 58h36');
+const tire=C(32,32,25,K)+C(32,32,14,'#d9d2c0')+C(32,32,4,K)+[0,60,120,180,240,300].map(a=>`<path d="M32 9v7" stroke="${W}" stroke-width="2.5" transform="rotate(${a} 32 32)"/>`).join('');
+const car=c=>P('M6 44V34l9-3 7-12h20l9 12 7 3v10z',c)+P('M24 22h8v9H18zM36 22h5l6 9H36z','#bfe3f5')+C(18,45,7,K,W)+C(46,45,7,K,W);
+const shield=inner=>P('M32 3l26 9v18q0 22-26 31Q6 52 6 30V12z',Y)+inner;
+const art={
+  d25:milestone(25,Y),d50:milestone(50,G),d75:milestone(75,B),d100:milestone(100,R),d200:milestone(200,'#6a3d9a'),
+  redLight:light(0),greenLight:light(2),
+  speedLimit:C(32,32,27,W,R,7)+T(50,41,26),
+  endLimit:C(32,32,27,W,K,3)+T(50,41,26,'#8b8377')+P('M12 47L47 12M17 52L52 17',0,K,3),
+  outOfGas:pump(R)+P('M42 4l16 16M58 4L42 20',0,R,5),
+  gas:pump(G)+P('M27 35q-9 12 0 15t0-15z',Y),
+  flatTire:`<g transform="translate(0 8) scale(1 .85)">${tire}</g>`+P('M4 58h56')+P('M46 40l14-8-4 12 7 3-17 9z',R),
+  spareTire:tire+C(49,49,12,G,W)+P('M43 49h12M49 43v12',0,W,3.5),
+  accident:P('M32 2l7 15 17-7-6 17 12 8-15 6 5 18-16-9-10 12-3-16-19 4 11-14L3 25l17-3-2-17z',Y,R,3)+T('!',43,32,R),
+  repair:P('M10 48l24-24q-3-12 8-18l8-1-9 10 3 8 8 3 9-9q2 16-14 18L24 58q-8 6-14 0t0-10z','#c9d3da'),
+  rightOfWay:P('M32 4l28 28-28 28L4 32z',W)+P('M32 13l19 19-19 19-19-19z',Y),
+  gasTank:shield(P('M21 22h18v26H21zM39 26l7 6v14',G)+P('M25 27h10v8H25z',W)),
+  punctureProof:shield(`<g transform="translate(13 11) scale(.6)">${tire}</g>`),
+  flyingAce:shield(P('M8 22q14-2 17 10H12zM56 22q-14-2-17 10h13z',W)+C(32,32,12,R)+P('M21 30h22',0,W,5)+C(32,34,4,K))
+};
+cardSVG=key=>`<svg viewBox="0 0 64 64">${art[key]||car(B)}</svg>`;
+const names={distance:'distance',attack:'hazard',defense:'remedy',safety:'safety'};
+const prev=renderAll;
+renderAll=function(){prev();document.querySelectorAll('.card .card-pill').forEach(p=>p.textContent=names[p.textContent]||p.textContent);};
+})();
+  </script>
+</body>
+</html>

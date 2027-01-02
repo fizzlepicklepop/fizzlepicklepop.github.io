@@ -1,0 +1,103 @@
+/* Roboto is bundled inside the HTML, including variable weights. */
+html,body{font-family:Roboto,'Segoe UI',system-ui,sans-serif}
+.logo,.modal h1,.modal h2,.card-title,.km-badge,.cf-banner,.turn-banner,.card-pip,.float,#rotateOverlay h2{font-family:Roboto,sans-serif;font-weight:900}
+button,input,select,textarea{font-family:inherit}
+.mp-advanced textarea,#mpDirectPanel textarea{font-family:Roboto,sans-serif}
+svg text{font-family:Roboto,sans-serif}
+
+/* The road keeps its original aspect ratio; grass has no SVG letterbox. */
+body:not(.mobile-layout) .board-pane{
+  background:conic-gradient(#15803d 25%,#16a34a 0 50%,#15803d 0 75%,#16a34a 0) 0 0 / 48px 48px;
+}
+body:not(.mobile-layout) .board-svg{background:transparent}
+
+/* Compact, always visible card effects. They are independent of move hints. */
+.card.safety .card-banner{flex-shrink:0;background:#56317d;color:#fff}
+.card.safety .card-title{font-weight:900;line-height:1.06}
+.card.safety .card-effect{display:grid;gap:2px;margin:4px 0 3px;padding:4px 1px 3px;border-top:1px solid #ffffff60;border-bottom:1px solid #ffffff45;font-size:clamp(.59rem,.76vw,.72rem);line-height:1.13;color:#fff;font-weight:700}
+.card.safety .card-effect .safety-extra{font-weight:900;color:#ffe496;font-size:.92em}
+.card.safety .card-sub,.card.safety.hint .card-sub{color:#fff2b2;font-size:.62rem;line-height:1.05}
+.card.safety .card-art-ring{flex:1;min-height:0;padding:1px}
+.card.safety .card-art-ring svg{max-width:100%;max-height:100%}
+.safety-protection{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:.71rem;line-height:1.1;padding:2px 6px 2px 3px;color:#fff6c9;background:#2d2445;border:1px solid #c4a6e9;white-space:nowrap}
+.safety-protection svg{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 1px 2px #12101f)}
+.safety-protection.cf{transform:none;border-color:#ffad55;background:#513427}
+.prot-name{overflow:hidden;text-overflow:ellipsis}
+.prot-coup{color:#ffda65;font-size:.78rem}
+.protections-row{align-items:center}
+body.mobile-layout .card.safety .card-effect{font-size:clamp(.48rem,1.03vw,.65rem);margin:2px 0;padding:2px 0;gap:1px;line-height:1.05}
+body.mobile-layout .card.safety .card-sub,body.mobile-layout .card.safety.hint .card-sub{font-size:.48rem}
+body.mobile-layout .card.safety .card-banner{padding:2px 1px}
+body.mobile-layout .safety-protection{padding:1px 3px;gap:2px}
+body.mobile-layout .safety-protection svg{width:23px;height:23px;flex-basis:23px}
+@media(max-width:999px),(max-height:599px){
+  body.mobile-layout .safety-protection{padding:0;border-radius:5px;position:relative}
+  body.mobile-layout .safety-protection .prot-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.mobile-layout .safety-protection .prot-coup{position:absolute;right:0;bottom:0;font-size:.56rem;filter:drop-shadow(0 1px 1px #000)}
+  body.mobile-layout .protections-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:0;gap:2px}
+}
+@media(min-width:1000px) and (min-height:600px){
+  body.mobile-layout .card.safety .card-effect{font-size:clamp(.67rem,.93vw,.8rem);margin:4px 0;padding:4px 1px;line-height:1.13}
+  body.mobile-layout .card.safety .card-sub,body.mobile-layout .card.safety.hint .card-sub{font-size:.65rem}
+  body.mobile-layout .card.safety .card-banner{padding:4px 3px}
+  body.mobile-layout .safety-protection svg{width:29px;height:29px;flex-basis:29px}
+}
+
+/* Discard mode is a local input state, not a game-wide network event.
+   Red is persistent; a gentle two-second border pulse is supplementary. */
+body.your-turn.discard-active,body.mobile-layout.your-turn.discard-active .app-shell{background:#411d2b}
+body.your-turn.discard-active header,body.mobile-layout.your-turn.discard-active header{background:#702332;border-bottom-color:#ff818b}
+body.your-turn.discard-active .hand-dock,body.mobile-layout.your-turn.discard-active .hand-dock{
+  background:#5c202e;box-shadow:inset 0 0 0 3px #ff838e;animation:discardPulse 2.4s ease-in-out infinite
+}
+body.your-turn.discard-active .turn-cue{background:#ffd4d5;color:#790c19;border-color:#fff1ef;box-shadow:0 0 16px #ff535d;animation:none}
+body.your-turn.discard-active .status-msg{color:#fff3f1}
+body.your-turn.discard-active .player-zone.your-turn-board:not(.target){outline-color:#ff999e;box-shadow:0 0 16px #ff535d}
+body.your-turn.discard-active .btn-discard-mode.active{background:#cc2035;color:#fff;border-color:#ffe3df;box-shadow:0 0 0 2px #ff818b}
+body.your-turn.discard-active .hand-cards .card{outline:2px solid #ff7181;outline-offset:1px;cursor:pointer}
+body.your-turn.discard-active .hand-cards .card .card-sub{color:#fff;background:#9f1730;border-radius:3px;padding:2px 1px;opacity:1}
+@keyframes discardPulse{50%{box-shadow:inset 0 0 0 3px #ffbcc0,inset 0 0 45px #f7455d55}}
+@media(prefers-reduced-motion:reduce){body.your-turn.discard-active .hand-dock{animation:none!important}}
+
+/* Original supplied card-face sheet. Preserve its aspect ratio and make art
+   fill each card as far as possible, with accessible English text beneath. */
+.hand-cards .card,.flying-card{padding:3px;border-width:3px;background:#fcfaf5}
+.hand-cards .card .card-top-row,.flying-card .card-pill{display:none}
+.hand-cards .card .card-art-ring,.flying-card .card-art-ring{
+  margin:0;padding:0;min-height:0;flex:1;width:100%;background:#fcfaf5;overflow:hidden;border-radius:5px
+}
+.card-face-svg{display:block;overflow:hidden;filter:none!important;width:100%;height:100%}
+.hand-cards .card .card-banner,.flying-card .card-banner{flex-shrink:0;margin-top:2px;padding:3px 2px;line-height:1.05}
+.hand-cards .card.safety{width:max(var(--card-w),120px)}
+.card.safety:not(.hint):not(.discard-hover) .card-sub{display:none}
+.card.safety .card-effect{gap:1px;padding:3px 0;margin:3px 0 0;line-height:1.08}
+.mini-card .art-ring .card-face-svg{width:auto;height:100%;max-width:100%}
+.mini-card .art-ring{overflow:hidden}
+.discard-stack.has-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;background:#fcfaf5}
+.discard-stack.has-card .discard-face{flex:1;min-height:0;width:100%}
+.discard-name{font-size:.52rem;font-weight:800;line-height:1.05;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+body.mobile-layout .hand-cards .card{padding:2px;border-width:2px}
+body.mobile-layout .hand-cards .card .card-art-ring{margin:0;padding:0;flex:1;min-height:0;background:#fcfaf5}
+body.mobile-layout .hand-cards .card .card-banner{padding:2px 1px;margin-top:1px}
+body.mobile-layout .hand-cards .card.safety{width:max(var(--card-w),88px)}
+body.mobile-layout .card.safety .card-effect{font-size:clamp(.51rem,1.06vw,.67rem);padding:2px 0;margin:2px 0 0;line-height:1.05;gap:1px}
+body.mobile-layout .card.safety .card-title{font-size:.63rem;line-height:1}
+body.mobile-layout .card.safety .card-sub,body.mobile-layout .card.safety.hint .card-sub{font-size:.46rem}
+body.mobile-layout .discard-stack.has-card .discard-name{font-size:.44rem}
+@media(min-width:1000px) and (min-height:600px){
+  body.mobile-layout .hand-cards .card.safety{width:max(var(--card-w),124px)}
+  body.mobile-layout .card.safety .card-effect{font-size:clamp(.65rem,.90vw,.79rem);padding:3px 0;line-height:1.1}
+  body.mobile-layout .card.safety .card-title{font-size:.87rem}
+  body.mobile-layout .card.safety .card-sub,body.mobile-layout .card.safety.hint .card-sub{font-size:.64rem}
+}
+/* Keep protection badges visible instead of making four-player fields scroll
+   just because a miniature illustration is tall. */
+body:not(.mobile-layout) .players-grid .mini-card{height:clamp(62px,9.1vh,112px)}
+body:not(.mobile-layout) .mini-card:not(.empty)>div:first-child:not(.art-ring){display:none}
+body:not(.mobile-layout) .mini-card .art-ring{width:100%;height:auto;flex:1;min-height:0}
+body:not(.mobile-layout) .mini-card .art-ring .card-face-svg{max-height:100%;height:100%}
+/* A shallower desktop hand fan keeps the full printed face and effect strip
+   within the viewport on the outermost cards. */
+body:not(.mobile-layout) .hand-cards{padding-bottom:13px}
+body:not(.mobile-layout) .hand-cards .card{rotate:calc(var(--i)*1.35deg);translate:0 calc(var(--i)*var(--i)*.6px)}
+body:not(.mobile-layout) .hand-cards .card:hover{rotate:0deg;translate:0 0}
