@@ -361,6 +361,7 @@
     <h2 class="font-display text-3xl font-bold text-white">Paused</h2>
     <button id="pause-resume" class="btn-toy bg-blue-600 text-white font-display font-bold py-2.5 rounded-xl">▶ Resume</button>
     <button id="pause-restart" class="btn-toy bg-amber-600 text-white font-semibold py-2 rounded-xl">↻ Restart Mission</button>
+    <button id="pause-skip" class="btn-toy bg-sky-600 text-white font-semibold py-2 rounded-xl">⏭ Skip Mission</button>
     <button id="pause-settings" class="btn-toy bg-stone-700 text-white font-semibold py-2 rounded-xl">🎛 Settings</button>
     <button id="pause-editor" class="btn-toy bg-emerald-700 text-white font-semibold py-2 rounded-xl">🛠 Edit This Mission</button>
     <button id="pause-quit" class="btn-toy bg-rose-700 text-white font-semibold py-2 rounded-xl">⌂ Main Menu</button>
@@ -408,8 +409,9 @@
       <label>Player name<input id="mpName" type="text" maxlength="18" placeholder="Your callsign" autocomplete="nickname" /></label>
       <label>Connection method
         <select id="mpProvider">
-          <option value="nostr">Automatic · Nostr</option>
-          <option value="torrent">Alternate · BitTorrent</option>
+          <option value="auto">Automatic · Both (Nostr + BitTorrent)</option>
+          <option value="nostr">Nostr only</option>
+          <option value="torrent">BitTorrent only</option>
         </select>
       </label>
     </div>
@@ -1829,11 +1831,37 @@ function createBlockMesh(type) {
     const m = new THREE.Mesh(geo, mat); m.position.y = 0.875; m.castShadow = true; m.receiveShadow = true; return m;
   }
   if (type === 'hole') {
-    geo = new THREE.BoxGeometry(TILE_SIZE * 0.96, 0.08, TILE_SIZE * 0.96);
-    mat = TEX_HOLE
-      ? new THREE.MeshStandardMaterial({ map: TEX_HOLE, roughness: 0.95 })
-      : new THREE.MeshBasicMaterial({ color: 0x0b0908 });
-    const m = new THREE.Mesh(geo, mat); m.position.y = 0.02; return m;
+    const g = new THREE.Group();
+    const outerR = TILE_SIZE * 0.45;
+    const innerR = TILE_SIZE * 0.39;
+    // Deep circular pit bottom
+    const pit = new THREE.Mesh(
+      new THREE.CylinderGeometry(innerR, innerR * 0.72, 0.06, 28),
+      new THREE.MeshBasicMaterial({ color: 0x0d0907 })
+    );
+    pit.position.y = 0.015;
+    // Dark recessed inner wall ring
+    const shadowRing = new THREE.Mesh(
+      new THREE.RingGeometry(innerR * 0.78, innerR, 28),
+      new THREE.MeshBasicMaterial({ color: 0x261a11, side: THREE.DoubleSide })
+    );
+    shadowRing.rotation.x = -Math.PI / 2;
+    shadowRing.position.y = 0.046;
+    // Beveled wooden rim collar flush with the floor
+    const rim = new THREE.Mesh(
+      new THREE.RingGeometry(innerR, outerR, 28),
+      new THREE.MeshStandardMaterial({ color: 0x7a512b, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide })
+    );
+    rim.rotation.x = -Math.PI / 2;
+    rim.position.y = 0.048;
+    const lip = new THREE.Mesh(
+      new THREE.TorusGeometry(innerR + 0.02, 0.032, 8, 28),
+      new THREE.MeshStandardMaterial({ color: 0x4b2f17, roughness: 0.9 })
+    );
+    lip.rotation.x = Math.PI / 2;
+    lip.position.y = 0.045;
+    g.add(pit, shadowRing, rim, lip);
+    return g;
   }
   if (type === 'tp') {
     const g = new THREE.Group();
@@ -1929,7 +1957,46 @@ function addBlock(gx, gz, type) {
   state.blocks.push({ gx, gz, x: w.x, z: w.z, type, mesh });
 }
 
+function isPositionBlocked(wx, wz, r = 0.72) {
+  const limX = ARENA_W / 2 - r;
+  const limZ = ARENA_H / 2 - r;
+  if (wx < -limX || wx > limX || wz < -limZ || wz > limZ) return true;
+  for (const b of state.blocks) {
+    if (b.type === 'tp') continue;
+    if (b.type === 'hole') {
+      const hr = TILE_SIZE * 0.43 + r * 0.72;
+      if (Math.hypot(wx - b.x, wz - b.z) < hr) return true;
+      continue;
+    }
+    const half = TILE_SIZE * 0.5 + r;
+    if (Math.abs(wx - b.x) < half && Math.abs(wz - b.z) < half) return true;
+  }
+  return false;
+}
+
+function findSafeSpawn(wx, wz, r = 0.72) {
+  const limX = ARENA_W / 2 - r;
+  const limZ = ARENA_H / 2 - r;
+  let sx = Math.max(-limX, Math.min(limX, wx));
+  let sz = Math.max(-limZ, Math.min(limZ, wz));
+  if (!isPositionBlocked(sx, sz, r)) return { x: sx, z: sz };
+  // Spiral outward to find nearest free spot outside all blocks/holes
+  for (let rad = 0.5; rad <= Math.max(ARENA_W, ARENA_H); rad += 0.5) {
+    const steps = Math.max(8, Math.ceil(rad * 8));
+    for (let i = 0; i < steps; i++) {
+      const ang = (i / steps) * Math.PI * 2;
+      const cx = Math.max(-limX, Math.min(limX, sx + Math.cos(ang) * rad));
+      const cz = Math.max(-limZ, Math.min(limZ, sz + Math.sin(ang) * rad));
+      if (!isPositionBlocked(cx, cz, r)) return { x: cx, z: cz };
+    }
+  }
+  return { x: sx, z: sz };
+}
+
 function spawnTank(tierKey, wx, wz, isPlayer = false, playerNum = 0, rot = 0) {
+  const safePos = findSafeSpawn(wx, wz);
+  wx = safePos.x;
+  wz = safePos.z;
   const effectiveKey = (isPlayer && playerNum === 1 && save.modifiers.masterMode === false && save.settings.disguise && TANK_TIERS[save.settings.disguise])
     ? save.settings.disguise
     : tierKey;
@@ -2173,18 +2240,49 @@ function resolveTankCollisions(t) {
       }
       continue;
     }
+    if (b.type === 'hole') {
+      const holeR = TILE_SIZE * 0.43 + r * 0.72;
+      const dx = t.x - b.x, dz = t.z - b.z;
+      const d = Math.hypot(dx, dz);
+      if (d < holeR) {
+        if (d < 0.0001) {
+          t.x = b.x + holeR;
+        } else {
+          const push = holeR - d;
+          t.x += (dx / d) * push;
+          t.z += (dz / d) * push;
+        }
+      }
+      continue;
+    }
     const half = TILE_SIZE * 0.5;
     const cx = Math.max(b.x - half, Math.min(b.x + half, t.x));
     const cz = Math.max(b.z - half, Math.min(b.z + half, t.z));
     const dx = t.x - cx, dz = t.z - cz;
     const d2 = dx * dx + dz * dz;
     if (d2 < r * r) {
-      const d = Math.sqrt(d2) || 0.0001;
-      const push = r - d;
-      t.x += (dx / d) * push;
-      t.z += (dz / d) * push;
+      if (d2 < 0.000001) {
+        // Tank center is inside the block: eject out through the nearest face
+        const penL = t.x - (b.x - half);
+        const penR = (b.x + half) - t.x;
+        const penT = t.z - (b.z - half);
+        const penB = (b.z + half) - t.z;
+        const minPen = Math.min(penL, penR, penT, penB);
+        if (minPen === penL) t.x = b.x - half - r - 0.02;
+        else if (minPen === penR) t.x = b.x + half + r + 0.02;
+        else if (minPen === penT) t.z = b.z - half - r - 0.02;
+        else t.z = b.z + half + r + 0.02;
+      } else {
+        const d = Math.sqrt(d2);
+        const push = r - d;
+        t.x += (dx / d) * push;
+        t.z += (dz / d) * push;
+      }
     }
   }
+  // Re-clamp inside arena bounds after block ejection
+  t.x = Math.max(-limX, Math.min(limX, t.x));
+  t.z = Math.max(-limZ, Math.min(limZ, t.z));
   // Tank vs tank
   for (const o of state.tanks) {
     if (o === t || !o.alive) continue;
@@ -2263,6 +2361,9 @@ function getPlayerSpawnGrid(m, pNum) {
 }
 
 function loadMission(num, remoteMission = null) {
+  clearTimeout(endCheckTimer);
+  endCheckTimer = 0;
+  endCheckPending = false;
   clearEntities();
   state.missionNum = num;
   const m = remoteMission ? JSON.parse(JSON.stringify(remoteMission)) : (state.customMission ? JSON.parse(JSON.stringify(state.customMission)) : getMission(num));
@@ -2334,6 +2435,7 @@ function showIntermission(title, sub, enemyCount, lives) {
 }
 
 let endCheckPending = false;
+let endCheckTimer = 0;
 function checkRoundEnd() {
   if (endCheckPending || state.mode !== 'playing' || isOnlineGuest()) return;
   const alivePlayers = state.tanks.filter(t => t.isPlayer && t.alive);
@@ -2347,7 +2449,8 @@ function checkRoundEnd() {
       showToast(msg, 'amber');
       if (mpIsOnlineHost()) mpEmitEvent({ k: 'toast', msg, tone: 'amber', sfx: 'clear' });
       sfx.missionClear();
-      setTimeout(() => { endCheckPending = false; loadMission(state.missionNum); }, 1800);
+      clearTimeout(endCheckTimer);
+      endCheckTimer = setTimeout(() => { endCheckPending = false; loadMission(state.missionNum); }, 1800);
     }
     return;
   }
@@ -2374,10 +2477,11 @@ function checkRoundEnd() {
     persistSave();
     sfx.missionClear();
 
-    setTimeout(() => {
+    clearTimeout(endCheckTimer);
+    endCheckTimer = setTimeout(() => {
       endCheckPending = false;
       if (state.fromEditorTest) { openEditor(); return; }
-      if (state.gameType === 'coop' && state.missionNum >= 20) {
+      if (state.gameType === 'coop' && state.missionNum >= 100) {
         const winMsg = '🏆 Co-op Campaign Complete!';
         showToast(winMsg, 'amber');
         if (mpIsOnlineHost()) {
@@ -2414,7 +2518,8 @@ function checkRoundEnd() {
         : (unlimited1p ? 'Tank destroyed — retrying mission!' : `Tank destroyed! ${state.p1Lives} ${state.p1Lives === 1 ? 'life' : 'lives'} left`);
       showToast(msg, 'rose');
       if (mpIsOnlineHost()) mpEmitEvent({ k: 'toast', msg, tone: 'rose' });
-      setTimeout(() => { endCheckPending = false; loadMission(state.missionNum); }, 1500);
+      clearTimeout(endCheckTimer);
+      endCheckTimer = setTimeout(() => { endCheckPending = false; loadMission(state.missionNum); }, 1500);
     } else {
       const msg = state.fromEditorTest ? 'Test failed — returning to Editor' : 'Game Over!';
       showToast(msg, 'rose');
@@ -2428,6 +2533,9 @@ function checkRoundEnd() {
 }
 
 function returnToMenu() {
+  clearTimeout(endCheckTimer);
+  endCheckTimer = 0;
+  endCheckPending = false;
   if (typeof MP !== 'undefined' && MP.role === 'host' && MP.phase === 'playing') {
     MP.phase = 'waiting';
     mpRoomSend({ type: 'room_reset' });
@@ -3158,7 +3266,7 @@ canvas.addEventListener('pointerdown', e => {
     else { editorMouseDown = true; applyEditorTile(editorHover.gx, editorHover.gz, false); }
     return;
   }
-  if (state.mode === 'playing' && !state.paused) {
+  if (state.mode === 'playing' && !state.paused && document.getElementById('pause-menu').classList.contains('hidden')) {
     if (e.button === 2) {
       if (isOnlineGuest()) { mpSendAction('mine'); }
       else {
@@ -3178,7 +3286,7 @@ window.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   keys[e.code] = true;
   if (e.code === 'KeyE') {
-    if (state.mode === 'playing' && !state.paused) {
+    if (state.mode === 'playing' && !state.paused && document.getElementById('pause-menu').classList.contains('hidden')) {
       if (isOnlineGuest()) mpSendAction('mine');
       else {
         const p1 = state.tanks.find(t => t.playerNum === 1 && t.alive);
@@ -3257,11 +3365,42 @@ function cycleCamera() {
   const labels = ['🎥 Iso', '🎥 Top', '🎥 POV'];
   document.getElementById('btn-cam').textContent = labels[state.camMode];
 }
+function skipMission() {
+  if (state.mode !== 'playing' || isOnlineGuest()) return;
+  if (state.gameType !== '1p' && state.gameType !== 'coop') return;
+  const maxMission = 100;
+  if (state.missionNum >= maxMission) {
+    showToast(`Already on final mission (${maxMission})`, 'amber');
+    return;
+  }
+  const next = state.missionNum + 1;
+  state.p2Lives = 1;
+  state.p3Lives = 1;
+  state.p4Lives = 1;
+  loadMission(next);
+  const msg = `Skipped to Mission ${next}`;
+  showToast(msg, 'sky');
+  if (mpIsOnlineHost()) mpEmitEvent({ k: 'toast', msg, tone: 'sky' });
+}
 function togglePause() {
-  state.paused = !state.paused;
   const pm = document.getElementById('pause-menu');
-  pm.classList.toggle('hidden', !state.paused);
-  pm.classList.toggle('flex', state.paused);
+  const nextOpen = pm.classList.contains('hidden');
+  pm.classList.toggle('hidden', !nextOpen);
+  pm.classList.toggle('flex', nextOpen);
+  // In online multiplayer, keep the match running so other players can keep playing
+  state.paused = MP.role ? false : nextOpen;
+  const title = pm.querySelector('h2');
+  if (title) title.textContent = MP.role ? 'Menu' : 'Paused';
+  const guest = isOnlineGuest();
+  const restartBtn = document.getElementById('pause-restart');
+  if (restartBtn) restartBtn.classList.toggle('hidden', guest);
+  const editorBtn = document.getElementById('pause-editor');
+  if (editorBtn) editorBtn.classList.toggle('hidden', guest);
+  const skipBtn = document.getElementById('pause-skip');
+  if (skipBtn) {
+    const canSkip = (state.gameType === '1p' || state.gameType === 'coop') && !guest;
+    skipBtn.classList.toggle('hidden', !canSkip);
+  }
 }
 
 document.getElementById('btn-mute').addEventListener('click', toggleMute);
@@ -3271,8 +3410,10 @@ document.getElementById('btn-fps-toggle').addEventListener('click', () => {
 });
 document.getElementById('btn-pause').addEventListener('click', togglePause);
 document.getElementById('pause-resume').addEventListener('click', togglePause);
-document.getElementById('pause-restart').addEventListener('click', () => { togglePause(); loadMission(state.missionNum); });
+document.getElementById('pause-restart').addEventListener('click', () => { if (isOnlineGuest()) return; togglePause(); loadMission(state.missionNum); });
+document.getElementById('pause-skip').addEventListener('click', () => { togglePause(); skipMission(); });
 document.getElementById('pause-editor').addEventListener('click', () => {
+  if (isOnlineGuest()) return;
   const m = state.customMission || getMission(state.missionNum);
   openEditor(m);
 });
@@ -3732,6 +3873,7 @@ function cleanText(s, max = 32) {
 }
 function providerName(p) {
   if (p === 'direct') return 'Direct WebRTC';
+  if (p === 'auto') return 'Nostr + BitTorrent';
   if (p === 'torrent') return 'BitTorrent';
   return 'Nostr';
 }
@@ -4059,9 +4201,11 @@ const MP = {
   role: null, // null | 'host' | 'guest'
   phase: 'lobby', // lobby | waiting | playing
   provider: 'nostr',
+  lobbyMode: 'auto',
   identity: null,
   lobby: null,
   lobbyAction: null,
+  lobbies: new Map(), // provider -> { room, action }
   lobbyTimer: 0,
   lobbyGeneration: 0,
   listings: new Map(),
@@ -4136,7 +4280,14 @@ function drawLobby() {
   if (!root) return;
   root.replaceChildren();
   const now = Date.now();
-  const rows = [...MP.listings.values()].filter(x => now - x.seen < 26000 && x.count < x.cap);
+  const liveUsers = new Set();
+  for (const entry of MP.lobbies.values()) {
+    for (const p of Object.values(entry.room.getPeers() || {})) {
+      if (p?.userId) liveUsers.add(p.userId);
+    }
+  }
+  if (MP.identity?.userId) liveUsers.add(MP.identity.userId);
+  const rows = [...MP.listings.values()].filter(x => now - x.seen < 22000 && x.count < x.cap && (!liveUsers.size || liveUsers.has(x.host)));
   rows.sort((a, b) => b.seen - a.seen);
   if (!rows.length) {
     const empty = document.createElement('div');
@@ -4151,41 +4302,56 @@ function drawLobby() {
     const left = document.createElement('div');
     const title = document.createElement('strong');
     const sub = document.createElement('small');
+    const via = r.seenVia?.size > 1 ? 'Nostr · BitTorrent' : providerName(r.provider);
     title.textContent = r.name;
-    sub.textContent = `${r.hostName} · ${MP_MODES[r.mode]?.label || r.mode} · M${r.startMission || 1} · ${r.phase === 'playing' ? 'In match' : 'Waiting'}`;
+    sub.textContent = `${r.hostName} · ${MP_MODES[r.mode]?.label || r.mode} · M${r.startMission || 1} · ${r.phase === 'playing' ? 'In match' : 'Waiting'} · ${via}`;
     left.append(title, sub);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = `Join · ${r.count}/${r.cap}`;
-    btn.onclick = () => joinOnline({ provider: MP.provider, id: r.id, host: r.host, secret: '', public: true, name: r.name, mode: r.mode, startMission: r.startMission || 1 });
+    btn.onclick = () => joinOnline({ provider: r.provider, id: r.id, host: r.host, secret: '', public: true, name: r.name, mode: r.mode, startMission: r.startMission || 1 });
     row.append(left, btn);
     root.append(row);
   }
 }
 
 function lobbySummary() {
-  if (!MP.lobby) return;
-  const peers = Object.keys(MP.lobby.getPeers()).length;
-  const sockets = window.MPProviders?.[MP.provider]?.getRelaySockets?.() || {};
-  const relayCount = Object.values(sockets).filter(s => s.readyState === 1).length;
-  mpText('mpLobbyStatus', relayCount || peers
-    ? `${providerName(MP.provider)} · ${peers} lobby peer${peers === 1 ? '' : 's'} discovered`
-    : `Connecting via ${providerName(MP.provider)}… Try Alternate or Direct Connect if discovery fails.`);
+  if (!MP.lobbies.size) return;
+  const parts = [];
+  let anyConnected = false;
+  for (const [prov, entry] of MP.lobbies) {
+    const peers = Object.keys(entry.room.getPeers()).length;
+    const sockets = window.MPProviders?.[prov]?.getRelaySockets?.() || {};
+    const relayCount = Object.values(sockets).filter(s => s.readyState === 1).length;
+    if (relayCount || peers) anyConnected = true;
+    parts.push(`${providerName(prov)}: ${peers} peer${peers === 1 ? '' : 's'}`);
+  }
+  const rooms = [...MP.listings.values()].filter(x => Date.now() - x.seen < 26000 && x.count < x.cap).length;
+  mpText('mpLobbyStatus', anyConnected
+    ? `${parts.join(' · ')} · ${rooms} room${rooms === 1 ? '' : 's'}`
+    : `Connecting via ${providerName(MP.lobbyMode)}… Use Direct Connect if discovery fails.`);
 }
 
-function advertise(target) {
-  if (MP.role !== 'host' || !MP.roomInfo?.public || !MP.lobbyAction) return;
+function advertise(target, onlyProvider) {
+  if (MP.role !== 'host' || !MP.roomInfo?.public || !MP.lobbies.size) return;
   const r = MP.roomInfo;
   const count = MP.seats.filter(s => s.connected).length;
-  if (count >= mpCap(r.mode)) return mpSend(MP.lobbyAction, { type: 'remove', id: r.id }, target);
-  return mpSend(MP.lobbyAction, {
-    type: 'ad', id: r.id, name: r.name, hostName: MP.seats[0]?.name || 'Host',
-    mode: r.mode, count, phase: MP.phase, startMission: r.startMission || 1
-  }, target);
+  const payload = count >= mpCap(r.mode)
+    ? { type: 'remove', id: r.id }
+    : {
+        type: 'ad', id: r.id, p: r.provider, ts: Date.now(), name: r.name, hostName: MP.seats[0]?.name || 'Host',
+        mode: r.mode, count, phase: MP.phase, startMission: r.startMission || 1
+      };
+  for (const [prov, entry] of MP.lobbies) {
+    if (onlyProvider && prov !== onlyProvider) continue;
+    mpSend(entry.action, payload, target);
+  }
 }
 function retract() {
-  if (MP.role === 'host' && MP.roomInfo?.public && MP.lobbyAction) {
-    mpSend(MP.lobbyAction, { type: 'remove', id: MP.roomInfo.id });
+  if (MP.role === 'host' && MP.roomInfo?.public && MP.lobbies.size) {
+    for (const entry of MP.lobbies.values()) {
+      mpSend(entry.action, { type: 'remove', id: MP.roomInfo.id });
+    }
   }
 }
 
@@ -4193,55 +4359,90 @@ async function closeLobby() {
   MP.lobbyGeneration++;
   clearInterval(MP.lobbyTimer);
   MP.lobbyTimer = 0;
-  const old = MP.lobby;
+  const olds = [...MP.lobbies.values()].map(e => e.room);
+  MP.lobbies.clear();
   MP.lobby = null;
   MP.lobbyAction = null;
   MP.listings.clear();
   drawLobby();
-  if (old) await old.leave().catch(() => {});
+  await Promise.all(olds.map(r => r.leave().catch(() => {})));
 }
 
-async function openLobby(provider = MP.provider) {
-  if (MP.lobby && MP.provider === provider) {
-    mpSend(MP.lobbyAction, { type: 'query' });
+async function openLobby(mode = MP.lobbyMode || 'auto') {
+  const lobbyMode = ['auto', 'nostr', 'torrent'].includes(mode) ? mode : 'auto';
+  const targets = lobbyMode === 'auto' ? ['nostr', 'torrent'] : [lobbyMode];
+  const sameActive = MP.lobbies.size === targets.length && targets.every(p => MP.lobbies.has(p));
+  if (sameActive) {
+    for (const entry of MP.lobbies.values()) mpSend(entry.action, { type: 'query' });
     lobbySummary();
     return;
   }
   await closeLobby();
   const generation = ++MP.lobbyGeneration;
-  MP.provider = provider;
-  if ($('mpProvider')) $('mpProvider').value = provider;
-  mpText('mpLobbyStatus', `Connecting to ${providerName(provider)}…`);
+  MP.lobbyMode = lobbyMode;
+  if ($('mpProvider')) $('mpProvider').value = lobbyMode;
+  mpText('mpLobbyStatus', `Connecting to ${providerName(lobbyMode)}…`);
   try {
     await onlineIdentity();
     if (generation !== MP.lobbyGeneration) return;
-    const room = window.MPProviders[provider].joinRoom(roomConfig({ maxUsers: 32 }, provider), MP_LOBBY);
-    MP.lobby = room;
-    const a = room.makeAction('lobby-v1');
-    MP.lobbyAction = a;
-    a.onMessage((m, ctx) => {
-      if (room !== MP.lobby || !m || m.v !== MP_VERSION || !validID(ctx.userId)) return;
-      if (m.type === 'query') { advertise(ctx.peerId); return; }
-      if (!validHex(m.id)) return;
-      const key = ctx.userId + ':' + m.id;
-      if (m.type === 'remove') { MP.listings.delete(key); drawLobby(); return; }
-      if (m.type !== 'ad' || !validMode(m.mode) || !Number.isInteger(m.count) || m.count < 1 || m.count > mpCap(m.mode)) return;
-      if (MP.listings.size >= 100 && !MP.listings.has(key)) return;
-      MP.listings.set(key, {
-        id: m.id, host: ctx.userId, name: cleanText(m.name) || 'Battle Room',
-        hostName: cleanText(m.hostName, 18) || 'Host', mode: m.mode,
-        count: m.count, cap: mpCap(m.mode), phase: m.phase === 'playing' ? 'playing' : 'waiting',
-        startMission: Math.max(1, Math.min(100, parseInt(m.startMission, 10) || 1)), seen: Date.now()
-      });
-      drawLobby();
-    });
-    room.onPeerJoin(({ peerId }) => { mpSend(a, { type: 'query' }, peerId); advertise(peerId); lobbySummary(); }, { replay: true });
-    room.onPeerLeave(({ userId }) => {
-      for (const [k, r] of MP.listings) if (r.host === userId) MP.listings.delete(k);
-      drawLobby();
-      lobbySummary();
-    });
-    room.onError(e => { if (room === MP.lobby) console.debug('Lobby signaling:', e); });
+    await Promise.all(targets.map(async prov => {
+      try {
+        const room = window.MPProviders[prov].joinRoom(roomConfig({ maxUsers: 32 }, prov), MP_LOBBY);
+        const a = room.makeAction('lobby-v1');
+        if (generation !== MP.lobbyGeneration) { room.leave().catch(() => {}); return; }
+        MP.lobbies.set(prov, { room, action: a });
+        if (!MP.lobby) { MP.lobby = room; MP.lobbyAction = a; }
+        a.onMessage((m, ctx) => {
+          if (MP.lobbies.get(prov)?.room !== room || !m || m.v !== MP_VERSION || !validID(ctx.userId)) return;
+          if (m.type === 'query') { advertise(ctx.peerId, prov); return; }
+          if (!validHex(m.id)) return;
+          const key = ctx.userId + ':' + m.id;
+          if (m.type === 'remove') { MP.listings.delete(key); drawLobby(); return; }
+          if (m.type !== 'ad' || !validMode(m.mode) || !Number.isInteger(m.count) || m.count < 1 || m.count > mpCap(m.mode)) return;
+          const now = Date.now();
+          if (typeof m.ts === 'number' && Math.abs(now - m.ts) > 30000) return;
+          if (MP.listings.size >= 100 && !MP.listings.has(key)) return;
+          const roomProvider = m.p === 'torrent' ? 'torrent' : (m.p === 'nostr' ? 'nostr' : prov);
+          const existing = MP.listings.get(key);
+          const seenVia = existing?.seenVia ? new Set(existing.seenVia) : new Set();
+          seenVia.add(prov);
+          MP.listings.set(key, {
+            id: m.id, host: ctx.userId, provider: roomProvider, seenVia,
+            name: cleanText(m.name) || 'Battle Room',
+            hostName: cleanText(m.hostName, 18) || 'Host', mode: m.mode,
+            count: m.count, cap: mpCap(m.mode), phase: m.phase === 'playing' ? 'playing' : 'waiting',
+            startMission: Math.max(1, Math.min(100, parseInt(m.startMission, 10) || 1)),
+            seen: typeof m.ts === 'number' ? Math.min(now, m.ts) : now
+          });
+          drawLobby();
+        });
+        room.onPeerJoin(({ peerId }) => {
+          mpSend(a, { type: 'query' }, peerId);
+          advertise(peerId, prov);
+          lobbySummary();
+        }, { replay: true });
+        room.onPeerLeave(({ userId }) => {
+          for (const [k, r] of MP.listings) {
+            if (r.host === userId) {
+              r.seenVia?.delete(prov);
+              if (!r.seenVia || r.seenVia.size === 0) MP.listings.delete(k);
+            }
+          }
+          drawLobby();
+          lobbySummary();
+        });
+        room.onError(e => { if (MP.lobbies.get(prov)?.room === room) console.debug(`Lobby (${prov}) signaling:`, e); });
+        await room.ready;
+        if (MP.lobbies.get(prov)?.room === room) { mpSend(a, { type: 'query' }); lobbySummary(); }
+      } catch (err) {
+        console.debug(`Lobby (${prov}) failed:`, err);
+      }
+    }));
+    if (generation !== MP.lobbyGeneration) return;
+    if (!MP.lobbies.size) {
+      setOnlineError('Lobby setup failed on all networks. Try Direct Connect.');
+      return;
+    }
     MP.lobbyTimer = setInterval(() => {
       const now = Date.now();
       for (const [k, r] of MP.listings) if (now - r.seen >= 26000) MP.listings.delete(k);
@@ -4249,10 +4450,9 @@ async function openLobby(provider = MP.provider) {
       advertise();
       lobbySummary();
     }, 7000);
-    await room.ready;
-    if (room === MP.lobby) { mpSend(a, { type: 'query' }); lobbySummary(); }
+    lobbySummary();
   } catch (e) {
-    if (generation === MP.lobbyGeneration) setOnlineError(`Lobby setup failed: ${e.message || e}. Try Alternate or Direct Connect.`);
+    if (generation === MP.lobbyGeneration) setOnlineError(`Lobby setup failed: ${e.message || e}. Try Direct Connect.`);
   }
 }
 
@@ -4374,7 +4574,7 @@ async function enterRoom(info, isHost, directRoom = null) {
   const generation = ++MP.sessionGeneration;
   showRoomModal();
   try {
-    if (isHost && info.public && info.provider !== 'direct') { await openLobby(info.provider); }
+    if (isHost && info.public && info.provider !== 'direct') { await openLobby($('mpProvider')?.value || info.provider); }
     else { await closeLobby(); }
     if (generation !== MP.sessionGeneration) return;
 
@@ -4800,8 +5000,10 @@ async function createOnlineRoom() {
     const mode = validMode($('mpMode').value) ? $('mpMode').value : 'coop2';
     const startMission = Math.max(1, Math.min(100, parseInt($('mpStartMission').value, 10) || 1));
     const isPublic = $('mpVisibility').value === 'public';
+    const selProvider = $('mpProvider').value;
+    const roomProvider = selProvider === 'torrent' ? 'torrent' : 'nostr';
     const info = {
-      provider: $('mpProvider').value,
+      provider: roomProvider,
       id: randomHex(10),
       host: MP.identity.userId,
       secret: isPublic ? '' : randomHex(10),
@@ -4988,6 +5190,9 @@ function initMultiplayerUI() {
   $('mpProvider').addEventListener('change', e => openLobby(e.target.value));
   $('mpRefresh').addEventListener('click', () => openLobby($('mpProvider').value));
   $('mpCreate').addEventListener('click', createOnlineRoom);
+  window.addEventListener('pagehide', retract);
+  window.addEventListener('beforeunload', retract);
+
   $('mpJoin').addEventListener('click', () => {
     const parsed = parseInviteCode($('mpInvite').value);
     if (!parsed) { setOnlineError('Invalid invite code. Paste the full TR1.… code.'); return; }
