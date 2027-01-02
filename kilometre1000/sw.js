@@ -2,7 +2,7 @@
 const PREFIX='kilometre-1000-shell:'+self.registration.scope+':';
 // Remove the earlier game-shell caches on this same scope during migration.
 const LEGACY_PREFIX=atob('bWlsbGUtYm9ybmVzLXNoZWxsOg==')+self.registration.scope+':';
-const CACHE=PREFIX+'2.11.0';
+const CACHE=PREFIX+'2.13.0';
 const url=path=>new URL(path,self.registration.scope).href;
 const INDEX=url('index.html'),ROOT=url('./');
 const SHELL=[INDEX,url('manifest.webmanifest'),url('icons/icon-180.png'),url('icons/icon-192.png'),url('icons/icon-512.png')];

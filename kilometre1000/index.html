@@ -1456,13 +1456,33 @@ body.mobile-layout.mobile-micro #deckCount{font-size:.52rem}
 
 </style>
   <style id="adaptive-piles-styles">
-/* v2.9: fit full printed battle/speed cards into the space remaining after
-   hand sizing. Portrait artwork on roomy fields, compact side labels on phones.
-   The old dimensions remain the measurement baseline and ultra-short fallback. */
-body .player-zone .piles-row.piles-fit{
+/* v2.13: a third, content-sized rail beside the Battle and Speed slots.
+   Its size containment prevents the medals from ever growing the row. */
+body .player-zone .piles-row{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  flex:0 0 auto;height:var(--active-row-h);min-height:0;
+  grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;
   align-items:stretch;overflow:hidden;
+}
+body .player-zone .piles-row.has-perks{
+  --rail-size:14px;--rail-cols:2;--rail-width:34px;--rail-gap:2px;
+  grid-template-columns:repeat(2,minmax(0,1fr)) var(--rail-width);
+}
+body .player-zone .piles-row .protections-row:not(:empty){
+  order:3;display:grid;grid-template-columns:repeat(var(--rail-cols),var(--rail-size));
+  grid-auto-rows:var(--rail-size);gap:var(--rail-gap);padding:1px;
+  min-width:0;min-height:0;max-height:none;
+  width:100%;height:100%;align-self:stretch;
+  align-content:center;justify-content:center;justify-items:center;
+  contain:size;overflow:visible;
+}
+body .player-zone .piles-row .protections-row:empty{display:none}
+body .player-zone .piles-row .protections-row:not(:empty) button.safety-protection,
+body .player-zone .piles-row .protections-row:not(:empty) button.safety-protection:hover,
+body .player-zone .piles-row .protections-row:not(:empty) button.safety-protection:active{
+  width:var(--rail-size);height:var(--rail-size);aspect-ratio:1;padding:0;
+}
+body .player-zone .piles-row.piles-fit{
+  flex:0 0 auto;height:var(--active-row-h);
 }
 body .player-zone .piles-row.piles-fit .pile-slot{
   display:flex;flex:initial;min-width:0;min-height:0;height:100%;
@@ -1472,7 +1492,7 @@ body .player-zone .piles-row.piles-fit .pile-label{
   flex:0 0 auto;line-height:1.05;
 }
 body .player-zone .piles-row.piles-fit .mini-card{
-  display:flex;flex:0 0 auto;width:var(--active-card-w);height:var(--active-card-h);
+  display:flex;flex:0 0 auto;width:100%;height:var(--active-card-h);
   min-height:0;max-height:none;max-width:100%;padding:2px;
   border-width:2px;border-radius:clamp(5px,1vw,12px);
   gap:1px;justify-content:center;align-items:center;line-height:1.05;
@@ -1496,14 +1516,15 @@ body .player-zone .piles-row.piles-fit .mini-card:not(.empty)>div:last-child{
   overflow-wrap:anywhere;font-weight:800;line-height:1.05;
 }
 body .player-zone .piles-row.piles-fit.piles-horizontal .mini-card:not(.empty){
-  flex-direction:row;gap:3px;
+  flex-direction:row;gap:4px;
 }
 body .player-zone .piles-row.piles-fit.piles-horizontal .mini-card .art-ring{
   flex:0 0 var(--active-art-w);width:var(--active-art-w);height:100%;
 }
 body .player-zone .piles-row.piles-fit.piles-horizontal .mini-card:not(.empty)>div:last-child{
   flex:1 1 auto;width:auto;align-self:stretch;background:transparent;color:#182b36;
-  padding:0 1px;
+  padding:2px 4px;
+  overflow-wrap:anywhere;word-break:normal;
 }
 body .player-zone .piles-row.piles-fit .mini-card.empty{
   background:#10182799;border:1px dashed var(--border);color:var(--muted);
@@ -1942,7 +1963,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <label class="mp-check setup-rule"><input type="checkbox" id="recycleSelect" checked><span>Reshuffle when draw deck is empty <small>Recycle discarded and spent cards; uncheck for classic rules.</small></span></label>
       <button class="btn-primary" style="width:100%;padding:14px;font-size:1.05rem;" id="startBtn">Play vs CPUs</button>
       <button class="mp-online-entry" id="onlineBtn">🌐 Play online</button>
-      <p class="mp-note">v2.11 · Public and private rooms · up to 4 players</p><button class="advanced-entry" id="advancedEntry">Advanced network settings</button><button id="installGameBtn">Install game</button><p id="pwaInstallInfo" role="status"></p>
+      <p class="mp-note">v2.13 · Public and private rooms · up to 4 players</p><button class="advanced-entry" id="advancedEntry">Advanced network settings</button><button id="installGameBtn">Install game</button><p id="pwaInstallInfo" role="status"></p>
     </div>
   </div>
 
@@ -2854,11 +2875,11 @@ ${st}`;ge.test(te)&&(it(O),O=setTimeout($e,Cp),ct(O))},Ke=()=>{S.iceGatheringSta
               <span class="km-badge"><span class="km-main"><span class="km-number">${b.km}</span> <span class="km-unit">km</span></span>${b.count200 ? `<span class="km-200" title="200 km cards used">200×${b.count200}</span>` : ''}</span>
             </div>
             ${MP.role ? '<div class="mp-hand-count">'+G.players.filter(p=>p.board===b).map(p=>(G.isTeams?escapeHTML(p.name)+(p.id===localSeat?' (you)':'')+': ':'')+(p.id===localSeat||MP.role==='host'?p.hand.length:p.handCount)+' cards').join(' · ')+'</div>' : ''}
-            <div class="piles-row">
+            <div class="piles-row${b.safeties.length?" has-perks":""}">
               <div class="pile-slot">${battleHTML}<div class="pile-label">Battle</div></div>
               <div class="pile-slot">${speedHTML}<div class="pile-label">Speed</div></div>
+              <div class="protections-row${b.safeties.length>=3?" protections-many":""}">${protHTML}</div>
             </div>
-            <div class="protections-row${b.safeties.length>=3?" protections-many":""}">${protHTML}</div>
           </div>`;
       }).join('');
 
@@ -4736,9 +4757,9 @@ function fieldContentBottom(zone){
   const zoneTop=zone.getBoundingClientRect().top,offset=untransformedTop(zone);
   return Math.max(zoneTop,...visible.map(e=>zoneTop+untransformedTop(e)-offset+e.offsetHeight));
 }
-function fieldEmptyPerkReserve(zone){
+function fieldActiveHeadroom(zone){
   const row=zone.querySelector('.protections-row');
-  if(!row||row.children.length)return 0;
+  if(!row)return 0;
   const styles=getComputedStyle(zone),rowStyle=getComputedStyle(row);
   const cap=rowStyle.getPropertyValue('--perk-size').trim();
   if(!cap)return 0;
@@ -4746,15 +4767,15 @@ function fieldEmptyPerkReserve(zone){
   const size=handFitProbe.offsetHeight;
   handFitProbe.style.removeProperty('height');
   const horizontal=zone.clientWidth-handFitNum(styles,'paddingLeft')-handFitNum(styles,'paddingRight');
-  const gap=handFitNum(rowStyle,'columnGap');
+  const gap=parseFloat(rowStyle.getPropertyValue('--perk-gap'))||0;
   return Math.min(size,Math.max(0,(horizontal-3*gap)/4))+handFitNum(styles,'rowGap');
 }
 function handFitFreeSpace(zones,mobile){
   const bounds=zones.map(z=>{
     const st=getComputedStyle(z),r=z.getBoundingClientRect();
     const bottom=r.bottom-handFitNum(st,'borderBottomWidth')-handFitNum(st,'paddingBottom');
-    // Keep room for a subsequently earned safety and a small breathing margin.
-    return {top:Math.round(r.top),free:bottom-fieldContentBottom(z)-fieldEmptyPerkReserve(z)-3};
+    // Preserve the same artwork headroom regardless of the number of earned medals.
+    return {top:Math.round(r.top),free:bottom-fieldContentBottom(z)-fieldActiveHeadroom(z)-3};
   });
   // Grid rows are equal height; the tightest field limits all rows.
   const rows=new Set(bounds.map(b=>b.top)).size;
@@ -4832,67 +4853,108 @@ document.fonts?.ready.then(scheduleHandFit);
 // before a different room or new race begins.
 if('MutationObserver' in window)new MutationObserver(()=>{if(!handFitCards.children.length)scheduleHandFit();}).observe(handFitCards,{childList:true});
 
-// Pure layout: measure the player field AFTER the hand has received its space.
-// No state/protocol changes. Restore baseline dimensions before hand fitting
-// so the larger piles never consume space allocated to the expanded hand.
+// Fit cards after hand sizing. Medals share the same grid row; they never
+// reserve vertical space. All of these measurements are local presentation.
+const activePileProps=['--active-row-h','--active-card-w','--active-card-h','--active-title-h','--active-font','--active-art-w'];
+const perkRailProps=['--rail-size','--rail-cols','--rail-width','--rail-gap'];
 function resetActivePileFit(){
-  document.querySelectorAll('.piles-row.piles-fit').forEach(row=>{
+  document.querySelectorAll('.piles-row').forEach(row=>{
     row.classList.remove('piles-fit','piles-horizontal');
-    for(const key of ['--active-row-h','--active-card-w','--active-card-h','--active-title-h','--active-font','--active-art-w'])row.style.removeProperty(key);
+    for(const key of [...activePileProps,...perkRailProps])row.style.removeProperty(key);
   });
 }
+// Choose the narrowest right-hand strip that can fit near-normal-sized
+// medals. Four on a shallow screen can use 2x2 or a single short row.
+function planPerkRail(count,rowWidth,rowHeight,columnGap,preferred,compact,ultra){
+  if(!count)return {cols:0,size:0,width:0,gap:0};
+  const gap=compact?2:4, minCardW=ultra?25:compact?30:40;
+  const widthCap=Math.max(0,Math.floor(Math.min(rowWidth*(compact?.38:.32),rowWidth-2*minCardW-2*columnGap)));
+  const heightCap=Math.max(0,Math.floor(rowHeight-2));
+  let best=null;
+  const comfortable=Math.max(1,Math.floor(preferred*(count===4?.68:.75)));
+  for(let cols=1;cols<=count;cols++){
+    const rows=Math.ceil(count/cols);
+    const size=Math.max(0,Math.floor(Math.min(preferred,
+      (widthCap-2-(cols-1)*gap)/cols,(heightCap-(rows-1)*gap)/rows)));
+    const candidate={cols,size,width:cols*size+(cols-1)*gap+2,gap};
+    if(!best||candidate.size>best.size)best=candidate;
+    if(size>=comfortable)return candidate;
+  }
+  return best;
+}
+function setPerkRail(row,width,height,gap,compact,ultra){
+  const rail=row.querySelector('.protections-row'),count=rail?.children.length||0;
+  for(const key of perkRailProps)row.style.removeProperty(key);
+  if(!count)return {width:0,size:0,cols:0,gap:0};
+  // Resolve the existing responsive preferred medal diameter in actual pixels.
+  handFitProbe.style.height=getComputedStyle(rail).getPropertyValue('--perk-size').trim()||'40px';
+  const preferred=handFitProbe.offsetHeight||40;
+  handFitProbe.style.removeProperty('height');
+  const plan=planPerkRail(count,width,height,gap,preferred,compact,ultra);
+  row.style.setProperty('--rail-size',plan.size+'px');
+  row.style.setProperty('--rail-cols',plan.cols);
+  row.style.setProperty('--rail-width',plan.width+'px');
+  row.style.setProperty('--rail-gap',plan.gap+'px');
+  return plan;
+}
 function fitActivePiles(){
-  if(!G||!handFitCards.children.length||document.body.classList.contains('mobile-ultra')||
-      (document.body.classList.contains('landscape-required')&&matchMedia('(orientation:portrait)').matches))return;
+  if(!G||(document.body.classList.contains('landscape-required')&&matchMedia('(orientation:portrait)').matches))return;
+  const compact=document.body.classList.contains('mobile-compact');
+  const ultra=document.body.classList.contains('mobile-ultra');
+  const measurements=[];
   for(const zone of document.querySelectorAll('.player-zone')){
     const row=zone.querySelector('.piles-row');
     if(!row||!displayed(row))continue;
     const zstyle=getComputedStyle(zone),rstyle=getComputedStyle(row);
     const rowH=Math.floor(zone.clientHeight-handFitNum(zstyle,'paddingBottom')-
       (untransformedTop(row)-untransformedTop(zone)-zone.clientTop)-2);
-    const slotW=Math.floor((row.clientWidth-handFitNum(rstyle,'columnGap'))/2);
+    const fullW=row.clientWidth,gap=handFitNum(rstyle,'columnGap');
     const captionH=Math.max(0,...[...row.querySelectorAll('.pile-label')].filter(displayed).map(e=>e.offsetHeight));
     const available=rowH-captionH-4;
-    if(available<24||slotW<35)continue;
-    const compact=document.body.classList.contains('mobile-compact');
-    const portraitFont=Math.max(8,Math.min(19,slotW*.105,available*.105));
-    const titleH=Math.ceil(portraitFont*2.12+2);
-    const portraitH=Math.floor(Math.min(available,(slotW-8)*464/360+titleH+9));
-    const portraitW=Math.floor(Math.min(slotW,(portraitH-titleH-9)*360/464+8));
-    const portraitArt=Math.min(portraitH-titleH-9,(portraitW-8)*464/360);
-    // A wide but shallow field has more room beside the image than below it.
-    // This also benefits desktop 4-player fields, not just short phones.
-    const sideArtW=Math.floor(Math.min((available-8)*360/464,slotW*.52));
-    const sideArtH=sideArtW*464/360;
-    const horizontal=slotW>=62&&available<180&&sideArtH>portraitArt+5;
-    const font=horizontal?Math.max(8,Math.min(compact?12:16,slotW*.105,available*.31)):portraitFont;
-    const height=horizontal?available:portraitH;
-    const width=horizontal?slotW:portraitW;
-    if(height<24||width<30)continue;
-    // Compare printed-image height rather than the old square SVG viewport.
-    const oldArt=[...row.querySelectorAll('.mini-card:not(.empty) .card-face-svg')];
-    const oldH=Math.max(0,...oldArt.map(e=>{
-      const r=e.getBoundingClientRect();
-      return Math.min(r.height,r.width*464/360);
-    }));
-    const artW=horizontal?sideArtW:width-8;
-    const artH=horizontal?sideArtH:portraitArt;
-    if(oldArt.length&&artH<oldH-2)continue;
+    measurements.push({zone,row,rowH,fullW,gap,available});
+  }
+  if(!measurements.length)return;
+  // Choose card orientation using the original, unencumbered width: adding
+  // a medal should not change every player's layout mode or card height.
+  const minW=Math.min(...measurements.map(m=>(m.fullW-m.gap)/2));
+  const maxH=Math.max(...measurements.map(m=>m.available));
+  const horizontal=minW>=62&&(minW>=maxH*.9||maxH<100);
+  const canFit=!ultra&&measurements.every(m=>m.available>=24&&(m.fullW-m.gap)/2>=35);
+  for(const {zone,row,rowH,fullW,gap,available} of measurements){
+    // The ultra-short/fallback strip uses the actual baseline row height.
+    if(!canFit){
+      setPerkRail(row,fullW,row.clientHeight,gap,compact,ultra);
+      continue;
+    }
+    const rail=setPerkRail(row,fullW,rowH,gap,compact,ultra);
+    const slotW=Math.floor((fullW-gap-(rail.width?rail.width+gap:0))/2);
+    if(slotW<30){
+      setPerkRail(row,fullW,row.clientHeight,gap,compact,ultra);
+      continue;
+    }
+    const font=Math.max(7,Math.min(compact?12:20,slotW*(horizontal?.073:.105),available*(horizontal?.29:.105)));
+    const titleH=Math.ceil(font*2.12+2);
+    // Preserve a reasonable share of the narrowed tile for its English label.
+    const labelAwareArt=Math.max(slotW*.32,slotW-font*3.8-14);
+    const artW=Math.max(1,Math.floor(Math.min((available-8)*360/464,slotW*.60,labelAwareArt)));
     row.style.setProperty('--active-row-h',rowH+'px');
-    row.style.setProperty('--active-card-w',width+'px');
-    row.style.setProperty('--active-card-h',height+'px');
+    row.style.setProperty('--active-card-w',slotW+'px');
+    row.style.setProperty('--active-card-h',available+'px');
     row.style.setProperty('--active-title-h',titleH+'px');
     row.style.setProperty('--active-font',font+'px');
     row.style.setProperty('--active-art-w',artW+'px');
     row.classList.add('piles-fit');
     row.classList.toggle('piles-horizontal',horizontal);
     const bounds=zone.getBoundingClientRect();
-    const fits=[...row.querySelectorAll('.mini-card,.pile-label')].filter(displayed).every(e=>{
-      // Ignore temporary slam animations using layout coordinates.
+    const fits=[...row.querySelectorAll('.mini-card,.pile-label,.safety-protection')].filter(displayed).every(e=>{
       const top=untransformedTop(e)-untransformedTop(zone);
       return top>=0&&top+e.offsetHeight<=bounds.height+1;
     });
-    if(!fits)row.classList.remove('piles-fit','piles-horizontal');
+    if(!fits){
+      row.classList.remove('piles-fit','piles-horizontal');
+      // Refit the rail to the shorter real baseline if a rounding guard trips.
+      setPerkRail(row,fullW,row.clientHeight,gap,compact,ultra);
+    }
   }
 }
 const fitHandBaseline=fitHandCards;

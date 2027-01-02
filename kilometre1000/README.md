@@ -1,3 +1,20 @@
+# Kilometre 1000 v2.13 — Right-side perk medals
+
+- Earned safety medals now occupy a narrow strip on the **right of Battle and Speed**, not a row above them. Both active card slots share the remaining horizontal space equally; a perk does not reduce their height. Empty perk strips consume no space.
+- The strip uses vertical stacking where possible. In a shorter field (particularly with four perks), the medals resize or arrange into a compact multi-column grid. Artwork retains its aspect ratio and clicking a medal still opens its protection description.
+- Hand fitting preserves constant active-card headroom, independently of perk count. The table-wide orientation decision uses the original panel width.
+- Fair Deal, recycling, room features and gameplay are unchanged. PWA cache version 2.13.0.
+- Validation: automated rail geometry and simulated render tests pass, as do Fair Deal regressions. Live browser verification was unavailable; a Playwright browser regression is included for future device layout testing.
+
+---
+
+# Kilometre 1000 v2.12 — Uniform active cards
+
+- Active battle and speed cards now share one table-wide presentation. Wide panels use side-by-side artwork and labels; narrow/tall panels use stacked artwork and labels. Both fill their slot width and available height, including empty slots. Earning a safety no longer switches an individual player to a different presentation.
+- Hand fitting still runs first; all perk tokens and labels retain their reserved space. The original ultra-short viewport fallback is preserved.
+- No changes to gameplay, Fair Deal, networking protocol or card assets. PWA shell cache bumped to 2.12.0.
+- Tests: `node development/test_fair_deal.cjs` passed. From `development/`, run `python make-test-build.py` then `CHROMIUM_EXECUTABLE=/path/to/chromium python test_uniform_piles.py`. Eight Chromium viewport/player-count combinations passed with mixed and full safety sets, uniform orientation, no clipped cards/labels/perks, and no page errors. The test uses in-memory HTML and a mock transport; no physical Safari or live multiplayer validation was performed.
+
 # Kilometre 1000 v2.11 — Optional Fair Deal
 
 This update preserves v2.2 multiplayer and advanced network settings, CPU seats, optional reshuffling, enlarged mileage, mobile landscape and installable PWA. Normal Play online works as before.

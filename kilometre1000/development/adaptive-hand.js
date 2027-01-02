@@ -34,9 +34,9 @@ function fieldContentBottom(zone){
   const zoneTop=zone.getBoundingClientRect().top,offset=untransformedTop(zone);
   return Math.max(zoneTop,...visible.map(e=>zoneTop+untransformedTop(e)-offset+e.offsetHeight));
 }
-function fieldEmptyPerkReserve(zone){
+function fieldActiveHeadroom(zone){
   const row=zone.querySelector('.protections-row');
-  if(!row||row.children.length)return 0;
+  if(!row)return 0;
   const styles=getComputedStyle(zone),rowStyle=getComputedStyle(row);
   const cap=rowStyle.getPropertyValue('--perk-size').trim();
   if(!cap)return 0;
@@ -44,15 +44,15 @@ function fieldEmptyPerkReserve(zone){
   const size=handFitProbe.offsetHeight;
   handFitProbe.style.removeProperty('height');
   const horizontal=zone.clientWidth-handFitNum(styles,'paddingLeft')-handFitNum(styles,'paddingRight');
-  const gap=handFitNum(rowStyle,'columnGap');
+  const gap=parseFloat(rowStyle.getPropertyValue('--perk-gap'))||0;
   return Math.min(size,Math.max(0,(horizontal-3*gap)/4))+handFitNum(styles,'rowGap');
 }
 function handFitFreeSpace(zones,mobile){
   const bounds=zones.map(z=>{
     const st=getComputedStyle(z),r=z.getBoundingClientRect();
     const bottom=r.bottom-handFitNum(st,'borderBottomWidth')-handFitNum(st,'paddingBottom');
-    // Keep room for a subsequently earned safety and a small breathing margin.
-    return {top:Math.round(r.top),free:bottom-fieldContentBottom(z)-fieldEmptyPerkReserve(z)-3};
+    // Preserve the same artwork headroom regardless of the number of earned medals.
+    return {top:Math.round(r.top),free:bottom-fieldContentBottom(z)-fieldActiveHeadroom(z)-3};
   });
   // Grid rows are equal height; the tightest field limits all rows.
   const rows=new Set(bounds.map(b=>b.top)).size;

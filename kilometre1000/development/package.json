@@ -1,6 +1,6 @@
 {
   "name": "kilometre-1000-multiplayer-build",
-  "version": "2.11.0",
+  "version": "2.13.0",
   "description": "Rebuild Kilometre 1000 v2, client-side with no production backend",
   "scripts": {
     "build": "esbuild vendor.js --bundle --minify --format=iife --platform=browser --legal-comments=inline --outfile=vendor.bundle.js && python patch_game.py"

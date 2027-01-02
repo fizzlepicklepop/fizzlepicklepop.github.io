@@ -1,3 +1,21 @@
+# v2.13 addendum — Side-by-side perk rail
+
+- `patch_game.py` places `protections-row` inside `piles-row` as its third child and emits a `has-perks` class only when a board has earned protections. No extra vertical row.
+- `adaptive-piles.css` uses two equal card columns and the optional measured rail. CSS size containment prevents the medal grid's intrinsic size from pushing card panels vertically. The old medal art, inspector, accessible labels and coup-fourre indicator are preserved.
+- `planPerkRail()` in `adaptive-piles.js` computes diameter, row/column arrangement and total width from count, panel width and remaining height. It prefers a narrow vertical stack with modest reductions, and adds columns only if needed. Ultra-short layouts still fit medals into the actual baseline card row. The active card height and orientation are calculated independently of rail width; only slot width, image fit and label size change.
+- `adaptive-hand.js` reserves the same original active-card headroom for every field, whether it has perks or not. This avoids a perk-induced hand resize. The reserve is available for active artwork, not unused padding.
+- Run `python patch_game.py` from development, copy index.html to the release root. `python make-test-build.py` produces test-only mock.html. Version 2.13.0 service-worker shell. No gameplay or network changes.
+- Tested: `node test_perk_rail.cjs` (28 sizing cases and 15 simulated layout cases) and `node test_fair_deal.cjs` passed. Browser launch failed because the Chromium executable is absent. Added `test_horizontal_perks.py` for actual Chromium viewport checks when available; it was syntax-checked but not executed. Physical Safari and online multiplayer were not retested.
+
+---
+
+# Kilometre 1000 v2.12 — Uniform active cards
+
+- Active battle and speed cards now share one table-wide presentation. Wide panels use side-by-side artwork and labels; narrow/tall panels use stacked artwork and labels. Both fill their slot width and available height, including empty slots. Earning a safety no longer switches an individual player to a different presentation.
+- Hand fitting still runs first; all perk tokens and labels retain their reserved space. The original ultra-short viewport fallback is preserved.
+- No changes to gameplay, Fair Deal, networking protocol or card assets. PWA shell cache bumped to 2.12.0.
+- Tests: `node development/test_fair_deal.cjs` passed. From `development/`, run `python make-test-build.py` then `CHROMIUM_EXECUTABLE=/path/to/chromium python test_uniform_piles.py`. Eight Chromium viewport/player-count combinations passed with mixed and full safety sets, uniform orientation, no clipped cards/labels/perks, and no page errors. The test uses in-memory HTML and a mock transport; no physical Safari or live multiplayer validation was performed.
+
 # v2.11 addendum — Optional Fair Deal
 
 - The setup and host creation checkboxes default to checked. The local preference is stored under `mb-fair-deal`; incoming host rules do not replace that local preference.
